@@ -1,4 +1,4 @@
-// Plain JavaScript: fetch the generated directory, then render text safely.
+// Plain JavaScript: load the generated directory and render text safely.
 const cards = document.querySelector("#cards");
 const status = document.querySelector("#status");
 const count = document.querySelector("#count");
@@ -19,23 +19,20 @@ function renderProfiles() {
       .join(" ").toLowerCase().includes(query)
   );
   cards.replaceChildren();
-  count.textContent = profiles.length + (profiles.length === 1 ? " builder" : " builders");
-  status.textContent = matches.length ? "" : "No matching portfolios yet.";
+  count.textContent = profiles.length + (profiles.length === 1 ? " portfolio" : " portfolios");
+  status.textContent = matches.length ? "" : "No portfolios found.";
   for (const profile of matches) {
     const card = element("article", "", "card");
     const initials = profile.name.split(/\s+/).map(word => word[0]).slice(0, 2).join("").toUpperCase();
+    const avatar = element("div", initials, "avatar");
+    avatar.setAttribute("aria-hidden", "true");
     card.append(
-      element("div", initials, "avatar"),
+      avatar,
       element("h3", profile.name),
       element("div", "@" + profile.username, "handle"),
-      element("p", profile.role, "role"),
-      element("p", profile.bio)
+      element("p", profile.role, "role")
     );
-    const skills = element("ul", "", "skills");
-    for (const skill of profile.skills) skills.append(element("li", skill));
-    card.append(skills);
     const link = element("a", "View portfolio →");
-    // Folder names are validated during the build, not taken from HTML input.
     link.href = "profiles/" + encodeURIComponent(profile.username) + "/";
     card.append(link);
     cards.append(card);
@@ -53,6 +50,6 @@ fetch("profiles.json")
     renderProfiles();
   })
   .catch(() => {
-    status.textContent = "Directory unavailable. Run node scripts/build.mjs and serve the dist folder.";
-    count.textContent = "Directory unavailable";
+    status.textContent = "Directory unavailable. Run the local build first.";
+    count.textContent = "";
   });

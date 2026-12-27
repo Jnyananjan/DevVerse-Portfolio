@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'profiles/**'
+      - 'fonts/**'
       - 'index.html'
       - 'style.css'
       - 'script.js'

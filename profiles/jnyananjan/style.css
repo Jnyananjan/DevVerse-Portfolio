@@ -1,17 +1,33 @@
-:root { --bg:#14191e; --text:#f0f4f3; --accent:#b4f676; --muted:#a7b5b9; --line:#37434b; }
-body.light { --bg:#f4f8f1; --text:#142219; --accent:#305d16; --muted:#43554b; --line:#cdd9ce; }
-* { box-sizing:border-box; }
-body { margin:0; font:17px/1.65 system-ui,sans-serif; background:var(--bg); color:var(--text); }
-main { max-width:760px; margin:auto; padding:32px 24px; }
-.back,a { color:var(--accent); }
-header { padding:55px 0 25px; border-bottom:1px solid var(--line); }
-.eyebrow { color:var(--accent); letter-spacing:2px; font-size:13px; font-weight:700; }
-h1 { font-size:clamp(42px,8vw,75px); letter-spacing:-.055em; margin:6px 0; line-height:1.02; }
-.role { color:var(--muted); font-size:22px; }
-section { padding:20px 0; border-bottom:1px solid var(--line); }
-h2 { letter-spacing:-.04em; font-size:28px; margin-bottom:6px; }
-.skills { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; }
-.skills li { border:1px solid var(--line); border-radius:99px; padding:5px 14px; }
-button { margin-top:26px; cursor:pointer; color:var(--bg); background:var(--accent); border:0; border-radius:8px; padding:10px 17px; font:inherit; font-weight:700; }
-footer { color:var(--muted); font-size:14px; padding-top:25px; }
-a:focus-visible,button:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+@font-face {
+  font-family: "DM Sans";
+  src: url("../../fonts/dm-sans.woff2") format("woff2"), url("../fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("../../fonts/newsreader.woff2") format("woff2"), url("../fonts/newsreader.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root { --bg: #e2eadb; --paper: #f9faf4; --ink: #233b2e; --green: #355a3f; --muted: #57665a; --line: #b8c5b5; }
+body.dark { --bg: #1d3025; --paper: #263d2e; --ink: #f5f6e9; --green: #bcdbb0; --muted: #c0ccbd; --line: #53695a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.65 "DM Sans", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+main { max-width: 790px; margin-inline: auto; padding: 34px 24px 60px; }
+.back, a { color: var(--green); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.back { font-size: 14px; }
+header { padding: 64px 0 36px; border-bottom: 1px solid var(--line); }
+h1, h2 { font-family: Newsreader, Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+h1 { font-size: clamp(46px, 8vw, 76px); margin: 0 0 14px; line-height: 1; }
+.role { color: var(--muted); font-size: 18px; margin: 0; }
+section { padding: 25px 0; border-bottom: 1px solid var(--line); }
+section p { margin: 9px 0; color: var(--muted); }
+h2 { font-size: 31px; margin: 0 0 10px; line-height: 1.15; }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 0; }
+.skills li { border: 1px solid var(--line); background: var(--paper); border-radius: 4px; padding: 4px 12px; font-size: 14px; }
+button { margin-top: 25px; cursor: pointer; color: var(--green); background: none; border: 1px solid var(--line); border-radius: 5px; padding: 9px 15px; font: 14px "DM Sans", Arial, sans-serif; font-weight: 600; }
+button:hover { background: var(--paper); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+@media(max-width:600px) { header { padding-top: 47px; } main { padding: 24px 20px 42px; } }

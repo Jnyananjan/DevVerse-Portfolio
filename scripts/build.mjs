@@ -30,6 +30,9 @@ for (const person of people) {
 profiles.sort((a,b) => a.name.localeCompare(b.name));
 await fs.rm(dist, { recursive: true, force: true });
 await fs.mkdir(new URL("profiles/", dist), { recursive: true });
+await fs.mkdir(new URL("fonts/", dist), { recursive: true });
+for (const name of ["dm-sans.woff2", "newsreader.woff2", "DM-Sans-OFL.txt", "Newsreader-OFL.txt"])
+  await fs.copyFile(new URL("fonts/" + name, root), new URL("fonts/" + name, dist));
 for (const name of ["index.html","style.css","script.js"])
   await fs.copyFile(new URL(name,root), new URL(name,dist));
 for (const profile of profiles) {
