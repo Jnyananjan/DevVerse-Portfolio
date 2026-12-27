@@ -7,7 +7,7 @@ const issue = {
   body: "### What will you add?\n\nMy first portfolio.\n\n- [x] I will only publish information I am comfortable sharing.\n- [x] I will edit only my own folder and wait for review."
 };
 const result = triageIssue(issue);
-console.log("\n1. Demo issue created\n2. GitSensei label:", result.label, "\n3. Bot response:\n"+result.comment);
+console.log("\n1. Demo issue created\n2. Checker Buddy label:", result.label, "\n3. Bot response:\n"+result.comment);
 const changes = ["index.html","style.css","script.js","profile.json"].map(name =>
   ({ filename: result.folder+name, status: "added" }));
 const profile = { username:author,name:"Demo Student",role:"Web learner",bio:"Practising my first Git contribution.",skills:["HTML","CSS","JavaScript"] };

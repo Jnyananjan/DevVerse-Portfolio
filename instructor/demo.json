@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository": "example/devverse-demo",
+  "capturedAt": "2026-01-01T12:00:00.000Z",
+  "demo": true,
+  "publicationVerified": true,
+  "issues": [
+    {"number":1,"user":"example-request","state":"open","labels":["portfolio"],"folderReady":false,"live":false,"prs":[],"setup":[]},
+    {"number":2,"user":"example-ready","state":"open","labels":["portfolio"],"folderReady":true,"live":false,"prs":[],"setup":[]},
+    {"number":3,"user":"example-review","state":"open","labels":["portfolio"],"folderReady":true,"live":false,"prs":[{"number":9,"state":"open","check":"passed"}],"setup":[]},
+    {"number":4,"user":"example-published","state":"closed","labels":["portfolio"],"folderReady":true,"live":true,"prs":[{"number":10,"state":"merged","check":"passed"}],"setup":[]},
+    {"number":5,"user":"example-help","state":"open","labels":["needs-info"],"folderReady":false,"live":false,"prs":[],"setup":[]}
+  ]
+}

@@ -1,4 +1,4 @@
-name: GitSensei portfolio review
+name: Checker Buddy portfolio review
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   review:
-    if: ${{ github.event.repository.private == false && !(github.event.pull_request.user.login == github.event.repository.owner.login && startsWith(github.event.pull_request.head.ref, 'maintainer/')) }}
+    if: ${{ github.event.repository.private == false }}
+    name: Checker Buddy review
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -21,7 +22,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+      - name: Instructor maintenance review
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.event.repository.owner.login && startsWith(github.event.pull_request.head.ref, 'maintainer/') }}
+        run: echo 'Instructor maintenance PR; review the changes. Student folder rules do not apply.' >> "$GITHUB_STEP_SUMMARY"
       - name: Verify folder ownership, linked issue and metadata
+        if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.event.repository.owner.login && startsWith(github.event.pull_request.head.ref, 'maintainer/')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           GITSENSEI_READ_ONLY: "1"

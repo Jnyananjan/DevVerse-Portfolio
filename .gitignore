@@ -3,3 +3,6 @@ node_modules/
 *.log
 .env
 .DS_Store
+# Local instructor exports must not be committed
+devverse-snapshot*.json
+*-snapshot.json

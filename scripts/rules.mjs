@@ -1,4 +1,4 @@
-// Pure rules shared by the local exercises and GitSensei. No dependencies.
+// Pure rules shared by the local exercises and Checker Buddy. No dependencies.
 export const files = ["index.html", "style.css", "script.js", "profile.json"];
 export const maxFileBytes = 24 * 1024;
 export const username = value => typeof value === "string" &&
@@ -57,7 +57,7 @@ export function triageIssue(issue, duplicate = false) {
   return { label: "portfolio", folder,
     comment: `Welcome @${issue.user.login}! Your workspace is **\`${folder}\`**.
 
-GitSensei prepares your four files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own files and submit a PR with \`Closes #${issue.number}\`.
+Checker Buddy prepares your four files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own files and submit a PR with \`Closes #${issue.number}\`.
 
 No copying required. Don't edit the shared index or another student's folder. Your portfolio is published only after human review.` };
 }

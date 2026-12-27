@@ -8,7 +8,7 @@ body:
       value: |
         **Welcome to DevVerse!**
         Add your name after `[Portfolio]` in the title, complete the form, and submit.
-        GitSensei prepares your files. Wait for the instructor to merge the setup PR, then fork and edit your folder.
+        Checker Buddy prepares your files. Wait for the instructor to merge the setup PR, then fork and edit your folder.
         [Read the quick start](https://github.com/Jnyananjan/DevVerse-Portfolio/tree/main/template).
   - type: textarea
     id: plan

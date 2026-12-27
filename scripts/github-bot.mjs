@@ -1,8 +1,8 @@
 // Only run from a trusted committed branch. Never execute contributor code.
-import { readFileSync, appendFileSync } from "node:fs";
+import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { provisionStarter, starterFiles, setupChanges } from "./starter.mjs";
-import { files, maxFileBytes, validateProfile, validateChanges, triageIssue, linkedIssue, username } from "./rules.mjs";
+import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username } from "./rules.mjs";
 
 function gh(...args) {
   return execFileSync("gh", args, { encoding:"utf8", maxBuffer:10 * 1024 * 1024 });
@@ -20,14 +20,16 @@ function comment(repo, number, marker, body) {
   const items = paged(`repos/${repo}/issues/${number}/comments?per_page=100`);
   const existing = items.find(item => item.user?.login === "github-actions[bot]" && item.body?.includes(marker));
   const message = marker + "\n" + body;
+  if (existing?.body === message) return;
   if (existing) gh("api",`repos/${repo}/issues/comments/${existing.id}`,"--method","PATCH","-f","body="+message);
   else gh("api",`repos/${repo}/issues/${number}/comments`,"--method","POST","-f","body="+message);
 }
 
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
 const repo = process.env.GITHUB_REPOSITORY;
+function buddyHeader() { return `<img src="https://raw.githubusercontent.com/${repo}/main/docs/checker-buddy.svg" width="42" height="42" alt="Scout, Checker Buddy mascot"> **Checker Buddy**\n\n`; }
 if (event.repository?.private !== false) {
-  console.log("GitSensei disabled on private demo repositories.");
+  console.log("Checker Buddy disabled on private demo repositories.");
   process.exit(0);
 }
 if (process.argv[2] === "issue") {
@@ -65,9 +67,36 @@ if (process.argv[2] === "issue") {
       : `\n\n⏳ The starter files have been generated. Instructor: [${setup.state === "manual-review" ? "Open the setup PR" : "Review and merge the setup PR"}](${setup.url}). After the setup PR is merged, [your four files](${folder}) will be ready on main.`;
     extra += `\n\n[Student quick start](https://github.com/${repo}/blob/main/template/README.md)`;
   }
-  comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->", "**GitSensei**\n\n"+result.comment+extra);
+  comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->", buddyHeader()+result.comment+extra);
+} else if (process.argv[2] === "sync") {
+  if (process.env.GITHUB_REF !== "refs/heads/main") throw new Error("Notifications require trusted main");
+  // This job runs only after a successful main Pages deployment. No fork code or write token.
+  const issues = paged(`repos/${repo}/issues?state=open&labels=portfolio&per_page=100`);
+  for (const issue of issues) {
+    if (issue.pull_request || issue.user?.type === "Bot" || triageIssue(issue).label !== "portfolio") continue;
+    const owner = username(issue.user.login);
+    if (issues.some(x=>x.number<issue.number && !x.pull_request && username(x.user?.login)===owner && triageIssue(x).label==="portfolio")) continue;
+    const folder = new URL("../profiles/" + owner + "/", import.meta.url);
+    if (!existsSync(new URL("profile.json",folder))) continue;
+    const profile = JSON.parse(readFileSync(new URL("profile.json",folder),"utf8"));
+    if (!isStarterProfile(profile,owner)) continue;
+    const url = `https://github.com/${repo}/tree/main/profiles/${owner}`;
+    // Refresh the initial message (including old GitSensei copy instructions) and
+    // send a single separate notification so the student sees the transition.
+    comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->",
+      buddyHeader()+triageIssue(issue).comment+`\n\n✅ [Your folder is ready on main](${url}). [Student guide](https://github.com/${repo}/blob/main/template/README.md)`);
+    comment(repo, issue.number, "<!-- checker-buddy:folder-ready -->",
+      buddyHeader()+`✅ Your four files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`);
+  }
 } else if (process.argv[2] === "pr") {
   const pr = event.pull_request;
+  if (pr.head?.repo?.full_name === repo && pr.user?.login === event.repository.owner.login &&
+      pr.head?.ref?.startsWith("maintainer/")) {
+    const message = "✅ Trusted instructor maintenance PR. Student folder rules do not apply; review the actual changes before merging.";
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+"\n");
+    console.log(message);
+    process.exit(0);
+  }
   const setup = pr.head?.repo?.full_name === repo && pr.head?.ref?.match(/^starter\/([a-z0-9-]+)$/) &&
     (pr.user?.login === "github-actions[bot]" || pr.user?.login === event.repository.owner.login);
   const owner = setup ? username(pr.head.ref.slice("starter/".length)) : username(pr?.user?.login);
@@ -115,10 +144,11 @@ if (process.argv[2] === "issue") {
     } catch (err) { errors.push("Could not validate the complete profile: "+String(err.message).slice(0,150)); }
   }
   const result = errors.length
-    ? "❌ Portfolio checks need attention:\n"+errors.map(e=>"- "+e.replace(/[\r\n]/g," ")).join("\n")
-    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership, linked issue and profile metadata passed. Human review of the HTML/CSS/JS is still required; GitSensei never merges PRs.";
+    ? "❌ Portfolio checks need attention:\n"+errors.map(e=>"- "+e.replace(/[\r\n]/g," ")).join("\n")+
+      "\n\nHow to fix:\n1. Open the Files changed tab and keep only the four files in your own folder.\n2. Make sure profile.json has your real public name, role, introduction and GitHub username.\n3. Add one Closes #issue-number line to the PR description (setup PRs use Refs instead).\n4. Commit and push the corrections to the same branch. The check runs again.\n\n[Student guide](https://github.com/"+repo+"/blob/main/template/README.md)"
+    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership, linked issue and profile metadata passed. Human review of the HTML/CSS/JS is still required; Checker Buddy never merges PRs.";
   // PR validation is read-only: no elevated fork permissions or PR comments.
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## GitSensei portfolio review\n\n"+result+"\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## Checker Buddy portfolio review\n\n"+result+"\n");
   console.log(result);
   if (errors.length) process.exitCode = 1;
 }

@@ -1,5 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { firstPublishedAt } from "./publish-history.mjs";
 import { files, maxFileBytes, validateProfile, isStarterProfile, username } from "./rules.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -25,7 +27,10 @@ for (const person of people) {
   const profile = JSON.parse(await fs.readFile(new URL("profile.json", folder),"utf8"));
   const errors = validateProfile(profile, person.name, { allowStarter: true });
   if (errors.length) throw new Error(person.name + ": " + errors.join(" "));
-  if (!isStarterProfile(profile, person.name)) profiles.push(profile);
+  if (!isStarterProfile(profile, person.name)) {
+    const publishedAt = firstPublishedAt(fileURLToPath(root), person.name);
+    profiles.push(publishedAt ? {...profile, publishedAt} : profile);
+  }
 }
 profiles.sort((a,b) => a.name.localeCompare(b.name));
 await fs.rm(dist, { recursive: true, force: true });

@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Run tests and build directory
         run: |
           node --test tests/*.test.mjs
@@ -51,3 +52,21 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+  notify-ready:
+    name: Checker Buddy folder-ready notifications
+    if: ${{ github.event.repository.private == false && github.ref == 'refs/heads/main' }}
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Notify students once their starter is ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/github-bot.mjs sync

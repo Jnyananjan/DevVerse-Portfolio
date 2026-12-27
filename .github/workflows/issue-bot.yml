@@ -1,4 +1,4 @@
-name: GitSensei issue coach
+name: Checker Buddy issue coach
 on:
   issues:
     types: [opened, edited, reopened]

@@ -66,7 +66,7 @@ export async function provisionStarter({api, repo, owner, issueNumber, baseSha})
   const prs = await api("GET", "pulls?state=open&base=main&head=" + encodeURIComponent(repo.split("/")[0] + ":" + branch));
   if (prs.length) return { state: "review", url: prs[0].html_url };
   const title = "Prepare portfolio for @" + owner;
-  const body = "GitSensei generated the four starter files from the trusted template.\n\nRefs #" + issueNumber +
+  const body = "Checker Buddy generated the four starter files from the trusted template.\n\nRefs #" + issueNumber +
     "\n\nMerge after review to allocate the student's folder. Untouched starter metadata is excluded from the live website. This PR must not close the student's issue.";
   try {
     const pr = await api("POST", "pulls", { title, body, head: branch, base: "main" });
