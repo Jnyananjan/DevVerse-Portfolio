@@ -48,3 +48,7 @@ Complete your own portfolio, then try the optional mini-missions in the [student
 - Local verification: `node --test tests/*.test.mjs` and `node scripts/demo.mjs`. No GitHub credentials are needed.
 
 <img src="docs/checker-buddy.svg" width="48" alt="Scout, Checker Buddy mascot"> The assistant is named **Checker Buddy** in workflow messages; GitHub displays the native account `github-actions[bot]`.
+
+## License
+
+The DevVerse workshop code and documentation are available under the [MIT License](LICENSE). Bundled fonts retain their respective SIL Open Font Licenses ([DM Sans](fonts/DM-Sans-OFL.txt), [Newsreader](fonts/Newsreader-OFL.txt)). Personal profile content, photos, brand assets and third-party materials remain subject to their respective rights; the MIT license does not grant permission to reuse these separately.
