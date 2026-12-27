@@ -1,6 +1,7 @@
 // Only run from a trusted committed branch. Never execute contributor code.
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { matchClaim, closingMentions } from "./claims.mjs";
 import { provisionStarter, starterFiles, setupChanges } from "./starter.mjs";
 import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username } from "./rules.mjs";
 
@@ -104,15 +105,33 @@ if (process.argv[2] === "issue") {
   const errors = setup ? setupChanges(changed,owner) : validateChanges(changed,owner);
   if (changed.length !== pr.changed_files) errors.push("Could not verify the complete changeset.");
   const refs = (pr.body || "").split(/\r?\n/).map(line => line.match(/^Refs #([1-9]\d*)$/)).filter(Boolean);
-  const issueNumber = setup ? (refs.length === 1 && !/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#/i.test(pr.body || "") ? Number(refs[0][1]) : null) : linkedIssue(pr.body || "");
-  if (!Number.isSafeInteger(issueNumber) || !issueNumber) errors.push(setup ? "Setup requires one Refs #issue-number line and must not close the issue." : "Add exactly one standalone Closes #issue-number line in your PR description.");
-  else {
+  let issueNumber = null;
+  if (!setup && owner) {
+    try {
+      const issues=paged(`repos/${repo}/issues?state=open&creator=${encodeURIComponent(owner)}&per_page=100`);
+      const match=matchClaim(pr,issues);
+      if (match.issue) issueNumber=match.issue.number;
+      else errors.push(match.error);
+    } catch { errors.push("Could not verify your open portfolio claim."); }
+  }
+  if (setup) {
+    issueNumber=refs.length === 1 && !closingMentions(pr.body).length ? Number(refs[0][1]) : null;
+    if (!Number.isSafeInteger(issueNumber) || !issueNumber) errors.push("Setup requires one Refs #issue-number line and must not close the issue.");
+    else {
     try {
       const issue = api(`repos/${repo}/issues/${issueNumber}`);
       if (issue.pull_request || issue.state !== "open" || username(issue.user?.login) !== owner ||
         triageIssue(issue).label !== "portfolio" || !issue.labels.some(l=>l.name==="portfolio"))
         errors.push("Link your own open, triaged portfolio issue.");
     } catch { errors.push("Linked issue not found or inaccessible."); }
+    }
+  }
+  if (!errors.length) {
+    try {
+      const commits=paged(`repos/${repo}/pulls/${pr.number}/commits?per_page=100`);
+      if (commits.length!==pr.commits || commits.some(c=>closingMentions(c.commit?.message).length))
+        errors.push("Keep issue-closing keywords out of commit messages. Use the PR description only if you need to clarify a claim.");
+    } catch { errors.push("Could not verify commit messages."); }
   }
   // Fetch immutable Git tree metadata. Validate the exact folder and file modes
   // without checking out the PR or running its HTML/CSS/JavaScript.
@@ -145,8 +164,8 @@ if (process.argv[2] === "issue") {
   }
   const result = errors.length
     ? "❌ Portfolio checks need attention:\n"+errors.map(e=>"- "+e.replace(/[\r\n]/g," ")).join("\n")+
-      "\n\nHow to fix:\n1. Open the Files changed tab and keep only the four files in your own folder.\n2. Make sure profile.json has your real public name, role, introduction and GitHub username.\n3. Add one Closes #issue-number line to the PR description (setup PRs use Refs instead).\n4. Commit and push the corrections to the same branch. The check runs again.\n\n[Student guide](https://github.com/"+repo+"/blob/main/template/README.md)"
-    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership, linked issue and profile metadata passed. Human review of the HTML/CSS/JS is still required; Checker Buddy never merges PRs.";
+      "\n\nHow to fix:\n1. Open the Files changed tab and keep only the four files in your own folder.\n2. Make sure profile.json has your real public name, role, introduction and GitHub username.\n3. Wait for your valid portfolio issue, or ask your instructor if multiple claims match. An issue number is optional unless you need to clarify.\n4. Commit and push the corrections to the same branch. The check runs again.\n\n[Student guide](https://github.com/"+repo+"/blob/main/template/README.md)"
+    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership and profile metadata passed. Matched issue #"+issueNumber+". Checker Buddy marks it Completed only after merge. Human review of the HTML/CSS/JS is still required; Checker Buddy never merges PRs.";
   // PR validation is read-only: no elevated fork permissions or PR comments.
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## Checker Buddy portfolio review\n\n"+result+"\n");
   console.log(result);

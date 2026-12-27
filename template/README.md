@@ -11,8 +11,8 @@
 3. In your fork, click the branch dropdown (usually `main`). Type `feature/portfolio-update` and select **Create branch**.
 4. Open `profiles/your-github-username/`. Click the pencil to edit `index.html` and `profile.json` with your real public details. Your username and avatar are already set. CSS and JS are optional. No files to copy.
 5. Click **Commit changes** for each file, keeping your new branch selected.
-6. Click **Compare & pull request**, or **Pull requests → New pull request → compare across forks**. Base: original repository's `main`. Head: your fork's `feature/portfolio-update`. In the description, write `Closes #12` on a separate line, replacing 12 with your actual issue number. Submit.
-7. Open **Checks** in the PR. Read Checker Buddy's results and fix any errors on the same branch. After instructor review and merge, your portfolio appears on the [live website](https://jnyananjan.github.io/DevVerse-Portfolio/).
+6. Click **Compare & pull request**, or **Pull requests → New pull request → compare across forks**. Base: original repository's `main`. Head: your fork's `feature/portfolio-update`. Describe your change and submit. Checker Buddy matches your open portfolio issue automatically. If multiple issues match, ask the instructor and use `Closes #12` with your actual issue number.
+7. Open **Checks** in the PR. Read Checker Buddy's results and fix any errors on the same branch. After instructor review and merge, Checker Buddy marks your issue Completed; your portfolio appears on the [live website](https://jnyananjan.github.io/DevVerse-Portfolio/).
 
 ## Using Git on your laptop
 

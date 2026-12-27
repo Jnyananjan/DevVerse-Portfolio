@@ -12,7 +12,7 @@ test("issue allocates only authenticated user's folder",()=>{
   const result=triageIssue(issue);
   assert.equal(result.label,"portfolio");
   assert.equal(result.folder,"profiles/alice/");
-  assert.match(result.comment,/Closes #12/);
+  assert.match(result.comment,/matches issue #12/);
 });
 test("missing consent, duplicates and unrelated issues stay unclaimed",()=>{
   assert.equal(triageIssue({...issue,body:""}).label,"needs-info");

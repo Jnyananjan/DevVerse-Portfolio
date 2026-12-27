@@ -2,6 +2,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { matchClaim, isCompletionComment } from "../scripts/claims.mjs";
 import { files, linkedIssue, username } from "../scripts/rules.mjs";
 
 const repoPattern = /^[\w.-]+\/[\w.-]+$/;
@@ -30,13 +31,23 @@ export function checkBucket(checks) {
   return "unknown";
 }
 
-export function composeSnapshot({ repository, issues, pulls, tree, publishedUsers, capturedAt = new Date().toISOString(), checks = {} }) {
+export function claimNumber(pr,issues,autoLinks={}) {
+  if (pr.head?.repo?.full_name && pr.base?.repo?.full_name &&
+      pr.head.repo.full_name.toLowerCase()===pr.base.repo.full_name.toLowerCase() &&
+      /^(starter|maintainer)\//.test(pr.head?.ref || "")) return null;
+  const manual=linkedIssue(pr.body || "");
+  if (manual) return manual;
+  if (Number.isSafeInteger(autoLinks[pr.number])) return autoLinks[pr.number];
+  return matchClaim(pr,issues).issue?.number ?? null;
+}
+
+export function composeSnapshot({ repository, issues, pulls, tree, publishedUsers, capturedAt = new Date().toISOString(), checks = {}, autoLinks = {} }) {
   const paths = new Set(tree.filter(x => x.type === "blob" && x.mode === "100644").map(x => x.path));
   const published = publishedUsers === null ? null : new Set(publishedUsers.map(username).filter(Boolean));
   const rows = issues.filter(issue => !issue.pull_request && /^\[Portfolio\]/i.test(issue.title || "") && username(issue.user?.login))
     .map(issue => {
       const user = username(issue.user.login);
-      const prs = pulls.filter(pr => pr.base?.ref === repository.default_branch && username(pr.user?.login) === user && linkedIssue(pr.body || "") === issue.number)
+      const prs = pulls.filter(pr => pr.base?.ref === repository.default_branch && username(pr.user?.login) === user && claimNumber(pr,issues,autoLinks) === issue.number)
         .map(pr => ({ number: pr.number, state: pr.merged_at ? "merged" : pr.state === "open" ? "open" : "closed", check: checks[pr.number] || "unknown" }));
       const setup = pulls.filter(pr => pr.base?.ref === repository.default_branch && pr.head?.repo?.full_name?.toLowerCase() === repository.full_name.toLowerCase() &&
           pr.head?.ref === "starter/" + user && (pr.body || "").split(/\r?\n/).includes("Refs #" + issue.number))
@@ -87,9 +98,20 @@ async function main() {
   const issues = all("repos/" + repo + "/issues?state=all&per_page=100");
   const pulls = all("repos/" + repo + "/pulls?state=all&per_page=100");
   const checks = {};
+  const autoLinks = {};
+  // Closed claims with a verified bot marker retain their automatic PR link.
+  // Only read relevant comments; do not include comment bodies in the snapshot.
+  for (const issue of issues.filter(i=>!i.pull_request && i.state==="closed" && /^\[Portfolio\]/i.test(i.title || "") && username(i.user?.login))) {
+    const candidates=pulls.filter(pr=>pr.merged_at && pr.base?.ref===repository.default_branch && username(pr.user?.login)===username(issue.user.login) && !linkedIssue(pr.body || ""));
+    if (!candidates.length) continue;
+    try {
+      const notes=all("repos/"+repo+"/issues/"+issue.number+"/comments?per_page=100");
+      for (const pr of candidates) if (notes.some(c=>isCompletionComment(c,pr.number))) autoLinks[pr.number]=issue.number;
+    } catch { /* unavailable link remains unknown */ }
+  }
   // Check only open linked portfolio PRs; avoid requesting unrelated repositories.
   for (const pr of pulls) {
-    if (pr.state !== "open" || !(linkedIssue(pr.body || "") || /^starter\//.test(pr.head?.ref || ""))) continue;
+    if (pr.state !== "open" || !(claimNumber(pr,issues,autoLinks) || /^starter\//.test(pr.head?.ref || ""))) continue;
     try {
       checks[pr.number] = checkResult(repo, pr.number);
     } catch {
@@ -97,7 +119,7 @@ async function main() {
       checks[pr.number] = "unknown";
     }
   }
-  const json = JSON.stringify(composeSnapshot({ repository, issues, pulls, tree: tree.tree, publishedUsers: await loadPublished(feed), checks }), null, 2) + "\n";
+  const json = JSON.stringify(composeSnapshot({ repository, issues, pulls, tree: tree.tree, publishedUsers: await loadPublished(feed), checks, autoLinks }), null, 2) + "\n";
   if (output) {
     writeFileSync(output, json, "utf8");
     console.error("Snapshot written to " + output);

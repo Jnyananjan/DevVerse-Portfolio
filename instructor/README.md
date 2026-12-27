@@ -32,7 +32,7 @@ Omit `--site-url` if that repo has no equivalent public profile feed. Publicatio
 - **Published:** linked PR merged and the profile appears in the observed live directory. This does not prove the exact newest revision is deployed.
 - **Needs help:** missing information, duplicate claim, failed checks, or a PR closed without merging.
 
-The dashboard does not merge or modify repositories. If permissions, checks, or the live feed cannot be verified, the snapshot says so rather than granting credit.
+Checker Buddy automatically matches eligible open claims by authenticated PR author. A recorded completion comment links the closed issue to the merged PR. The dashboard itself does not merge or modify repositories. If permissions, checks, or the live feed cannot be verified, the snapshot says so rather than granting credit.
 
 ## Required checks (owner setup after this PR is reviewed and merged)
 
