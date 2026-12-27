@@ -1,4 +1,4 @@
-Closes #<issue-number>
+<!-- Checker Buddy matches your open portfolio issue automatically. No issue number needed. -->
 
 ### What changed?
 <!-- One line about your portfolio. -->

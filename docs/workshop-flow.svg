@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="522" viewBox="0 0 680 522" role="img" aria-labelledby="title desc">
+<title id="title">Your first DevVerse contribution</title>
+<desc id="desc">Six illustrated steps: open a portfolio issue, wait for folder setup, fork or sync the original repository, create a branch, edit and commit your own files, then submit a pull request for review.</desc>
+<rect width="680" height="522" rx="22" fill="#f3f5ee"/>
+<g font-family="system-ui, sans-serif">
+<text x="29" y="43" font-size="22" font-weight="700" fill="#233e2d">Your first contribution</text>
+<text x="29" y="66" font-size="13" fill="#56665b">One folder · one branch · one reviewed pull request</text>
+<g stroke="#d4ddd0" stroke-width="1.1" fill="#fffdf7">
+<rect x="28" y="88" width="300" height="120" rx="13"/>
+<rect x="352" y="88" width="300" height="120" rx="13"/>
+<rect x="28" y="226" width="300" height="120" rx="13"/>
+<rect x="352" y="226" width="300" height="120" rx="13"/>
+<rect x="28" y="364" width="300" height="130" rx="13"/>
+<rect x="352" y="364" width="300" height="130" rx="13"/>
+</g>
+<g fill="#315a40">
+<circle cx="55" cy="115" r="13"/><circle cx="379" cy="115" r="13"/>
+<circle cx="55" cy="253" r="13"/><circle cx="379" cy="253" r="13"/>
+<circle cx="55" cy="391" r="13"/><circle cx="379" cy="391" r="13"/>
+</g>
+<g font-size="12" font-weight="700" text-anchor="middle" fill="#fff">
+<text x="55" y="119">1</text><text x="379" y="119">2</text><text x="55" y="257">3</text><text x="379" y="257">4</text><text x="55" y="395">5</text><text x="379" y="395">6</text>
+</g>
+<g font-size="17" font-weight="650" fill="#233e2d">
+<text x="76" y="121">Request</text><text x="400" y="121">Folder ready</text><text x="76" y="259">Fork or sync</text><text x="400" y="259">Create a branch</text><text x="76" y="397">Edit &amp; commit</text><text x="400" y="397">Pull request</text>
+</g>
+<g fill="#e4eddf"><rect x="45" y="140" width="266" height="28" rx="6"/><rect x="369" y="140" width="266" height="28" rx="6"/><rect x="45" y="278" width="266" height="28" rx="6"/><rect x="369" y="278" width="266" height="28" rx="6"/><rect x="45" y="416" width="266" height="28" rx="6"/><rect x="369" y="416" width="266" height="28" rx="6"/></g>
+<g font-size="13" font-weight="600" fill="#315a40" text-anchor="middle">
+<text x="178" y="159">Issues → Add my portfolio</text>
+<text x="502" y="159">profiles/your-handle/</text>
+<text x="178" y="297">Fork → Create fork</text>
+<text x="502" y="297">feature/portfolio-update</text>
+<text x="178" y="435">Commit changes</text>
+<text x="502" y="435">Closes #your-issue</text>
+</g>
+<g font-size="12" fill="#56665b">
+<text x="45" y="187">Submit the issue form.</text>
+<text x="369" y="187">Wait for the setup PR to merge.</text>
+<text x="45" y="325">Existing fork? Sync fork first.</text>
+<text x="369" y="325">Create it in your own fork.</text>
+<text x="45" y="466">Edit only your own files.</text>
+<text x="369" y="466">Compare your branch → original main.</text>
+<text x="369" y="483">Checker Buddy + instructor review.</text>
+</g>
+<g fill="none" stroke="#77917d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M333 148h13m-5-4 5 4-5 4"/><path d="M333 286h13m-5-4 5 4-5 4"/><path d="M333 425h13m-5-4 5 4-5 4"/></g>
+</g></svg>

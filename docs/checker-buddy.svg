@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Checker Buddy, Scout robot</title>
+  <rect width="128" height="128" rx="26" fill="#dce8d6"/>
+  <g stroke="#163e2a" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 24v12" fill="none"/>
+    <circle cx="64" cy="20" r="9" fill="#a9d775"/>
+    <path d="m90 13-3 8m13 2-7 6" fill="none"/>
+    <rect x="9" y="51" width="17" height="31" rx="8.5" fill="#a9d775"/>
+    <rect x="102" y="51" width="17" height="31" rx="8.5" fill="#a9d775"/>
+    <rect x="38" y="93" width="52" height="16" rx="8" fill="#a9d775"/>
+    <rect x="20" y="34" width="88" height="62" rx="20" fill="#f9f8ef"/>
+    <path d="M38 62q7-12 15 0m23 0q7-12 15 0" fill="none"/>
+    <path d="M56 70h16q-1 11-8 11t-8-11Z" fill="#163e2a"/>
+  </g>
+  <ellipse cx="36" cy="73" rx="6" ry="4" fill="#9dca75"/>
+  <ellipse cx="92" cy="73" rx="6" ry="4" fill="#9dca75"/>
+  <circle cx="98" cy="99" r="19" fill="#f9f8ef" stroke="#163e2a" stroke-width="5"/>
+  <path d="m89 99 6 6 12-13" fill="none" stroke="#71aa49" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

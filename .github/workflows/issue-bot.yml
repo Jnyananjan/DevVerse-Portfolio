@@ -1,26 +1,33 @@
-name: GitSensei issue coach
+name: Checker Buddy issue coach
 on:
   issues:
     types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Existing portfolio issue to prepare
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: portfolio-issue-${{ github.repository }}-${{ github.event.issue.user.login }}
+  group: portfolio-issue-${{ github.repository }}-${{ github.event.issue.number || inputs.issue_number }}
   cancel-in-progress: false
 jobs:
   triage:
     # Private demo = no hosted runner and no private Actions minutes consumed.
-    if: ${{ github.event.repository.private == false }}
+    if: ${{ github.event.repository.private == false && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
       issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Give the student their folder
+      - name: Prepare student folder and setup PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/github-bot.mjs issue

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; font-src 'self' file:; form-action 'none'; base-uri 'none'">
+  <title>DevVerse · Instructor</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header><div class="brand">devverse<span>.</span> <small>Instructor</small></div><span class="local">Local view</span></header>
+  <main>
+    <section class="intro">
+      <div><h1>Workshop progress</h1><p>Follow students from their first issue to a published profile.</p></div>
+      <label class="import">Import JSON <input id="files" type="file" accept=".json,application/json" multiple></label>
+    </section>
+    <p id="notice" role="status" aria-live="polite">Import an exported snapshot to get started. No account or token is needed in this page.</p>
+    <div id="cards" class="cards"></div>
+    <section class="table-panel" aria-label="Student progress">
+      <div class="controls">
+        <label class="field">Search <input id="search" type="search" placeholder="Username, repo or issue"></label>
+        <label class="field">Repository <select id="repository"><option value="">All repositories</option></select></label>
+        <label class="field">Stage <select id="stage"><option value="">All stages</option></select></label>
+        <label class="help"><input type="checkbox" id="needs-help"> Needs help only</label>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Student</th><th>Stage</th><th>Next action / note</th><th>Links</th></tr></thead><tbody id="rows"></tbody></table>
+        <p id="empty">No snapshots imported.</p>
+      </div>
+    </section>
+    <footer>Published means a linked PR was merged and the profile is in the observed live directory. This is not a grading tool or a guarantee the latest revision is deployed.</footer>
+  </main>
+</body>
+</html>

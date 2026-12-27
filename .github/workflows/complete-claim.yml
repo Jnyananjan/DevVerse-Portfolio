@@ -1,0 +1,26 @@
+name: Checker Buddy complete portfolio claim
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/**'
+permissions: {}
+jobs:
+  complete:
+    if: ${{ github.event.repository.private == false && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Close only a verified merged student claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/close-merged.mjs

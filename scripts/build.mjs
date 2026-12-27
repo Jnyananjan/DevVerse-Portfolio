@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { files, maxFileBytes, validateProfile, username } from "./rules.mjs";
+import { fileURLToPath } from "node:url";
+import { firstPublishedAt } from "./publish-history.mjs";
+import { files, maxFileBytes, validateProfile, isStarterProfile, username } from "./rules.mjs";
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -23,9 +25,12 @@ for (const person of people) {
     if (info.size === 0 || info.size > maxFileBytes) throw new Error("Invalid file size: " + person.name + "/" + file);
   }
   const profile = JSON.parse(await fs.readFile(new URL("profile.json", folder),"utf8"));
-  const errors = validateProfile(profile, person.name);
+  const errors = validateProfile(profile, person.name, { allowStarter: true });
   if (errors.length) throw new Error(person.name + ": " + errors.join(" "));
-  profiles.push(profile);
+  if (!isStarterProfile(profile, person.name)) {
+    const publishedAt = firstPublishedAt(fileURLToPath(root), person.name);
+    profiles.push(publishedAt ? {...profile, publishedAt} : profile);
+  }
 }
 profiles.sort((a,b) => a.name.localeCompare(b.name));
 await fs.rm(dist, { recursive: true, force: true });
