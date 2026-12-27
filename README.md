@@ -31,6 +31,10 @@ tests/                   # regression tests
 
 Complete your own portfolio, then try the optional mini-missions in the [student guide](template/README.md).
 
+## Community
+
+[Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Help](SUPPORT.md)
+
 ## Instructor notes
 
 [Open the local instructor dashboard guide](instructor/README.md) to track Requested, Folder ready, PR submitted, Published and Needs help across multiple workshop repositories. No student tracking data is deployed.
