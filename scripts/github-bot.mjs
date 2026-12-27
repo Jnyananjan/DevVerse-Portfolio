@@ -1,5 +1,5 @@
 // Only run from a trusted committed branch. Never execute contributor code.
-import { readFileSync } from "node:fs";
+import { readFileSync, appendFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { files, maxFileBytes, validateProfile, validateChanges, triageIssue, linkedIssue, username } from "./rules.mjs";
 
@@ -46,7 +46,7 @@ if (process.argv[2] === "issue") {
   for (const label of remove) gh("api",`repos/${repo}/issues/${issue.number}/labels/${label}`,"--method","DELETE");
   gh("issue","edit",String(issue.number),"--repo",repo,"--add-label",wanted.join(","));
   const extra = result.label === "portfolio"
-    ? `\n\n[Open starter template](https://github.com/${repo}/tree/${process.env.GITHUB_SHA}/template). Your HTML name starts at the <h1> in index.html; change the title, bio, skills and project sections too.`
+    ? `\n\n[Open starter template](https://github.com/${repo}/tree/${process.env.GITHUB_SHA}/template). Follow the starter README. The avatar and GitHub link are automatic; change the visible text and project URLs.`
     : "";
   comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->", "**GitSensei**\n\n"+result.comment+extra);
 } else if (process.argv[2] === "pr") {
@@ -89,7 +89,8 @@ if (process.argv[2] === "issue") {
   const result = errors.length
     ? "❌ Portfolio checks need attention:\n"+errors.map(e=>"- "+e.replace(/[\r\n]/g," ")).join("\n")
     : "✅ Folder ownership, linked issue and profile metadata passed. Human review of the HTML/CSS/JS is still required; GitSensei never merges PRs.";
-  comment(repo,pr.number,"<!-- gitsensei:portfolio-pr -->","**GitSensei**\n\n"+result);
+  // PR validation is read-only: no elevated fork permissions or PR comments.
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## GitSensei portfolio review\n\n"+result+"\n");
   console.log(result);
   if (errors.length) process.exitCode = 1;
 }

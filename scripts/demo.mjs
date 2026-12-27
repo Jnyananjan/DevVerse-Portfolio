@@ -4,7 +4,7 @@ const issue = {
   user: { login: author },
   title: "[Portfolio] Demo student",
   number: 1,
-  body: "### Portfolio mission\n\nAdd or update my portfolio\n\n- [x] I will only publish information I am comfortable sharing."
+  body: "### What will you add?\n\nMy first portfolio.\n\n- [x] I will only publish information I am comfortable sharing.\n- [x] I will edit only my own folder and wait for review."
 };
 const result = triageIssue(issue);
 console.log("\n1. Demo issue created\n2. GitSensei label:", result.label, "\n3. Bot response:\n"+result.comment);

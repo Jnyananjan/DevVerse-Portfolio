@@ -34,16 +34,18 @@ export function triageIssue(issue, duplicate = false) {
     return { skip: true };
   const body = issue.body || "";
   const consent = /\[x\]\s*I will only publish information I am comfortable sharing\./i.test(body);
-  const chosen = /### Portfolio mission\s+Add or update my portfolio/i.test(body);
+  const legacy = /### Portfolio mission\s+Add or update my portfolio/i.test(body);
+  const plan = /### What will you add\?\s+([^#\s][^\r\n]*)/i.test(body);
+  const ownFolder = /\[x\]\s*I will edit only my own folder and wait for review\./i.test(body);
   const folder = "profiles/" + owner + "/";
   if (duplicate) return { label: "duplicate", folder,
     comment: "You already have an open portfolio issue. Continue that issue instead of claiming another folder." };
-  if (!consent || !chosen) return { label: "needs-info", folder,
+  if (!consent || !ownFolder || !(plan || legacy)) return { label: "needs-info", folder,
     comment: "Please use the Add my portfolio issue form and confirm the public-information checklist before proceeding." };
   return { label: "portfolio", folder,
     comment: `Welcome @${issue.user.login}! Your workspace is **\`${folder}\`**.
 
-Copy the four files from \`template/\` into that folder. Edit your own HTML, CSS, JavaScript and profile.json. Set the JSON username to \`${owner}\`. Only these four files should change.
+Copy only the four portfolio files from \`template/\` into that folder (not its README). Edit your name, role, about, skills and project links. The GitHub avatar and icons are automatic. Set the JSON username to \`${owner}\`. Only these four files should change.
 
 1. Fork and clone the repository.
 2. Create a branch.
