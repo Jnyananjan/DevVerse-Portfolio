@@ -2,7 +2,7 @@
 
 Welcome! This repository is a beginner-friendly Git and GitHub workshop. Your first contribution is your own portfolio.
 
-## Your first pull request
+## Your first pull request (GitHub website)
 
 1. [Request your portfolio folder](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for the instructor to merge the starter.
 2. Fork or sync your fork, then create a branch such as `feature/portfolio-update`.
@@ -11,7 +11,138 @@ Welcome! This repository is a beginner-friendly Git and GitHub workshop. Your fi
 5. Commit your changes, push your branch and open a PR against the original repository's `main`.
 6. Check Checker Buddy's result and address feedback. Your instructor merges completed work; the claim is then marked Completed, and Pages publishes your portfolio.
 
-[Full step-by-step student guide](template/README.md) (browser and command line).
+[Full step-by-step student guide](template/README.md) includes the illustrated flow and project card examples.
+
+## Using Git on your laptop
+
+These commands work in Git Bash, PowerShell, macOS Terminal and Linux Terminal. Install [Git](https://git-scm.com/downloads) first if needed. Run each command separately; if one fails, stop and ask for help.
+
+In the examples, replace `YOUR-HANDLE` with your actual GitHub username (lowercase for your profile folder).
+
+### 1. Request your folder and fork
+
+- Open the [portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for the instructor to merge your starter.
+- Visit the [original repository](https://github.com/Jnyananjan/DevVerse-Portfolio), click **Fork → Create fork**.
+- If you already have a fork, open it and click **Sync fork → Update branch** before continuing. Do not discard existing work if GitHub reports a conflict.
+
+### 2. Clone your fork
+
+Open your terminal in the folder where you want to keep the project.
+
+```sh
+git --version
+git clone https://github.com/YOUR-HANDLE/DevVerse-Portfolio.git
+cd DevVerse-Portfolio
+git remote -v
+```
+
+`origin` should point to your fork, not the original repository.
+
+If Git asks for your identity when committing, configure your own name and the email associated with GitHub (use your GitHub noreply email if you want to keep your email private):
+
+```sh
+git config user.name "Your Name"
+git config user.email "YOUR-GITHUB-EMAIL"
+```
+
+Already cloned? Skip the clone command. After syncing your fork in the browser, open your local repository and run the following only when `git status` shows a clean working tree:
+
+```sh
+git switch main
+git pull --ff-only origin main
+```
+
+### 3. Create your own branch
+
+```sh
+git switch -c feature/portfolio-update
+git branch --show-current
+```
+
+The second command should print `feature/portfolio-update`. Never work directly on `main`. If that branch already exists for a previous contribution, choose a fresh name and use it consistently in the later commands.
+
+### 4. Edit your portfolio
+
+Open `profiles/YOUR-HANDLE/index.html` in your editor and follow the numbered EDIT comments. Change your name, role, About, skills, and project details. Only edit your own folder. No JSON edits needed.
+
+If you have VS Code and its terminal command enabled, you can open the whole project with:
+
+```sh
+code .
+```
+
+Optional preview (requires Node.js):
+
+```sh
+node scripts/preview.mjs
+```
+
+Open **http://127.0.0.1:8000** and select your portfolio. Stop with Ctrl+C; restart after editing. An unfinished starter will stay hidden. This is a local preview only.
+
+### 5. Review and commit
+
+```sh
+git status
+git diff
+git add profiles/YOUR-HANDLE/index.html
+```
+
+If you also edited your own CSS or JavaScript, stage those files before committing:
+
+```sh
+git add profiles/YOUR-HANDLE/style.css profiles/YOUR-HANDLE/script.js
+```
+
+Now review what will be committed, then commit it:
+
+```sh
+git diff --cached
+git commit -m "Add my portfolio"
+```
+
+Do not use `git add .` for this workshop: stage only your own files.
+
+### 6. Push your branch
+
+```sh
+git push -u origin feature/portfolio-update
+```
+
+If prompted, sign in through Git's GitHub authentication flow. Never paste a password or token into an issue or PR.
+
+### 7. Open a pull request (PR)
+
+On GitHub, open your fork and click **Compare & pull request**. If the button is missing, go to the original repository's [Pull requests](https://github.com/Jnyananjan/DevVerse-Portfolio/pulls) → **New pull request → compare across forks**.
+
+Select:
+
+- Base repository: `Jnyananjan/DevVerse-Portfolio`
+- Base branch: `main`
+- Head repository: `YOUR-HANDLE/DevVerse-Portfolio`
+- Compare branch: `feature/portfolio-update`
+
+Title: `Add my portfolio`. In the description, briefly say what you changed. Checker Buddy finds your open claim automatically. If it asks you to identify the issue, use `Closes #12` with your own real issue number. Click **Create pull request**. Do not merge it yourself.
+
+If you already have GitHub CLI installed and signed in (`gh auth status`), you can optionally open the same PR from your terminal instead of the website:
+
+```sh
+gh pr create --repo Jnyananjan/DevVerse-Portfolio --base main --head YOUR-HANDLE:feature/portfolio-update --title "Add my portfolio" --body "Completed my portfolio."
+```
+
+### 8. Fix feedback and finish
+
+Open the PR's **Checks** tab and read Checker Buddy's result. If a change is requested, edit the file on the same branch, then run:
+
+```sh
+git status
+git add profiles/YOUR-HANDLE/index.html
+git commit -m "Address review feedback"
+git push
+```
+
+The existing PR updates automatically; do not create another one for the same change. If feedback requires changes to your own CSS or JavaScript, stage those changed files too.
+
+When the instructor merges your PR, Checker Buddy marks the claim Completed. After Pages deploys, your profile appears in the [live directory](https://jnyananjan.github.io/DevVerse-Portfolio/).
 
 ## Before submitting
 
