@@ -58,7 +58,7 @@ cp -R template profiles/YOUR-HANDLE
 
 Use your actual GitHub handle in lowercase. If this is an update to your existing folder, edit it rather than recopying.
 
-4. Edit the four files. In `index.html`, change the title, h1, role, about, skills and project. In `style.css`, change colors/layout. In `script.js`, experiment with the theme button. In `profile.json`, set your public name, handle, role, bio and skills. **Do not edit the shared index, another student folder or workflows.** Preview locally with the build command above.
+4. In `index.html`, change the title, h1, role, about, skills, project title and URL. GitHub avatars, usernames, link and prebuilt icons work automatically; there is no icon or image upload needed. Keep `style.css` and `script.js` as provided, or experiment with them when you are comfortable. In `profile.json`, set your public name, handle, role, bio and skills so the directory can find you. **Do not edit the shared index, another student folder or workflows.** Preview locally with the build command above.
 5. Stage only your folder and publish your branch:
 
 ```sh
