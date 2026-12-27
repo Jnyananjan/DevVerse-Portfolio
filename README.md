@@ -9,10 +9,10 @@ Requires Node.js (already installed if you use Node development) and Python 3. F
 node --test tests/*.test.mjs
 node scripts/demo.mjs
 node scripts/build.mjs
-python -m http.server 8000 --directory dist
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open http://localhost:8000 in your browser. On Windows, use `py -m http.server 8000 --directory dist` if `python` is not recognized. Stop with Ctrl+C. The demo prints an issue response, a valid PR, and a rejected edit to the shared homepage. No network or credentials are needed.
+Open http://localhost:8000 in your browser. On Windows, use `py -m http.server 8000 --bind 127.0.0.1 --directory dist` if `python` is not recognized. Stop with Ctrl+C. The demo prints an issue response, a valid PR, and a rejected edit to the shared homepage. No network or credentials are needed.
 
 All hosted workflow jobs explicitly skip private repositories; **do not remove these guards while your included compute allowance is exhausted.** The GitHub bot cannot actually comment automatically in the private demo without a runner; use the local simulation. Nothing is publicly deployed. Standard hosted runners are free on public repos under [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 
