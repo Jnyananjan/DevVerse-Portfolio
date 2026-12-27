@@ -36,44 +36,11 @@ tests/                             # regression tests
 
 ## Mission 01: Publish your portfolio
 
-1. Once the instructor opens the workshop to the class, go to **Issues → New issue → Add my portfolio**. Describe what you plan to add and confirm the publication checklist.
-2. GitSensei uses your authenticated GitHub username to suggest `profiles/<your-handle-lowercase>/`. It adds the `portfolio` and `beginner` labels and comments with the workflow. Creating multiple issues will not create multiple folders. In private demo mode, read the local dry-run output or ask the instructor for your folder.
-3. Fork the public repository, clone your fork and create a branch (replace the handle):
+[**Start here: step-by-step student guide**](template/README.md)
 
-```sh
-git clone https://github.com/YOUR-HANDLE/DevVerse-Portfolio.git
-cd DevVerse-Portfolio
-git switch -c portfolio/YOUR-HANDLE
-```
+Issue → automatic folder setup → fork → branch → edit → commit → pull request → review → publish.
 
-On Windows PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force "profiles/YOUR-HANDLE"
-Copy-Item template/index.html,template/style.css,template/script.js,template/profile.json "profiles/YOUR-HANDLE/"
-```
-
-On Linux/macOS:
-
-```sh
-mkdir -p profiles/YOUR-HANDLE
-cp template/index.html template/style.css template/script.js template/profile.json profiles/YOUR-HANDLE/
-```
-
-Use your actual GitHub handle in lowercase. If this is an update to your existing folder, edit it rather than recopying.
-
-Do not copy the starter README into your own folder.
-
-4. In `index.html`, change the title, h1, role, about, skills, project title and URL. GitHub avatars, usernames, link and prebuilt icons work automatically; there is no icon or image upload needed. Keep `style.css` and `script.js` as provided, or experiment with them when you are comfortable. In `profile.json`, set your public name, handle, role, bio and skills so the directory can find you. **Do not edit the shared index, another student folder or workflows.** Preview locally with the build command above.
-5. Stage only your folder and publish your branch:
-
-```sh
-git add profiles/YOUR-HANDLE
-git commit -m "Add my portfolio"
-git push -u origin portfolio/YOUR-HANDLE
-```
-
-Open a PR against the instructor's main branch; use the provided PR template and replace its issue number with a real `Closes #12` line. GitSensei checks your folder ownership, linked issue, exact four files, regular file modes, size and metadata. Open the PR Checks tab to see the read-only validation summary. GitSensei never executes contributor code or automatically merges. GitHub may require approval for the first fork workflow run. Fix failed checks and request instructor review.
+GitSensei uses your GitHub username to generate the four files. The instructor merges the setup PR into main; unfinished profiles remain hidden from the site. You do not copy the template yourself.
 
 ## Instructor checklist
 
@@ -83,6 +50,7 @@ When you choose to launch publicly:
 - Verify standard `ubuntu-latest` runners and public visibility before running automation.
 - Pre-create labels `portfolio`, `beginner`, `needs-info`, `duplicate` (the issue bot will also create these safely).
 - In **Settings → Pages**, select **GitHub Actions** as the source. Run *Publish reviewed portfolios* once on main. Future reviewed portfolio merges trigger a rebuild and deployment. If Pages is not enabled or available, continue local preview.
+- Review and merge each GitSensei setup PR to allocate the folder. If Actions cannot open a setup PR, use the compare link in its issue comment and create the PR yourself. For an existing open issue, run **GitSensei issue coach → Run workflow** on main with its issue number.
 - Require instructor review and protect main where your plan permits. Review all HTML/CSS/JS manually before merging; automatic checks enforce folder boundaries and basic metadata, not that arbitrary web code is harmless. Never deploy unreviewed student branches.
 - Use the issue/PR history to teach collaboration; no shared student JSON file needs manual editing. The build generates a listing from approved `profile.json` files, so it won't introduce merge conflicts.
 

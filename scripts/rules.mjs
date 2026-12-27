@@ -10,7 +10,15 @@ function text(value, min, max) {
     value.length <= max && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
-export function validateProfile(profile, owner) {
+// Only exact untouched template metadata is hidden by the site builder.
+export function isStarterProfile(profile, owner) {
+  return profile && Object.keys(profile).sort().join(",") === "bio,name,role,skills,username" &&
+    profile.username === username(owner) && profile.name === "Your Name" &&
+    profile.role === "Your role or focus" && profile.bio === "A short public introduction." &&
+    JSON.stringify(profile.skills) === '["HTML","CSS","JavaScript"]';
+}
+
+export function validateProfile(profile, owner, { allowStarter = false } = {}) {
   const errors = [];
   if (!profile || typeof profile !== "object" || Array.isArray(profile))
     return ["profile.json must contain a JSON object."];
@@ -25,6 +33,10 @@ export function validateProfile(profile, owner) {
   if (!Array.isArray(profile.skills) || profile.skills.length < 1 ||
     profile.skills.length > 8 || profile.skills.some(skill => !text(skill,1,24)))
     errors.push("Skills: 1–8 short strings (max 24 characters each).");
+  if (!(allowStarter && isStarterProfile(profile, owner)) &&
+      (profile.name === "Your Name" || profile.role === "Your role or focus" ||
+       profile.bio === "A short public introduction."))
+    errors.push("Replace the starter name, role and bio before submitting your portfolio.");
   return errors;
 }
 
@@ -45,14 +57,9 @@ export function triageIssue(issue, duplicate = false) {
   return { label: "portfolio", folder,
     comment: `Welcome @${issue.user.login}! Your workspace is **\`${folder}\`**.
 
-Copy only the four portfolio files from \`template/\` into that folder (not its README). Edit your name, role, about, skills and project links. The GitHub avatar and icons are automatic. Set the JSON username to \`${owner}\`. Only these four files should change.
+GitSensei prepares your four files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own files and submit a PR with \`Closes #${issue.number}\`.
 
-1. Fork and clone the repository.
-2. Create a branch.
-3. Copy and customize your files.
-4. Commit, push and open a PR with \`Closes #${issue.number}\`.
-
-Don't edit the shared index or another student's folder. A human review is required before publishing.` };
+No copying required. Don't edit the shared index or another student's folder. Your portfolio is published only after human review.` };
 }
 
 export function validateChanges(changes, owner) {

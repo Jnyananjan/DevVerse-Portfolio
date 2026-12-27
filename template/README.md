@@ -1,15 +1,25 @@
-# Your first portfolio
+# Publish your portfolio
 
-1. [Create an issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for GitSensei to assign your folder.
-2. Fork this repository, clone your fork, and create a branch.
-3. Copy **only** `index.html`, `style.css`, `script.js` and `profile.json` into your assigned folder, `profiles/your-github-username/` (lowercase).
-4. Edit:
-   - `index.html`: name, role, about, skills and project links. The icons and GitHub photo are automatic.
-   - `profile.json`: username, name, role, bio and skills.
-   - `style.css` and `script.js`: optional personalization; the starter already works.
-5. From the repository root, run `node scripts/build.mjs`, then `python -m http.server 8000 --bind 127.0.0.1 --directory dist`. Open http://localhost:8000.
-6. Commit only your own folder, push your branch, and open a PR with `Closes #<your-issue-number>`. Wait for review.
+1. [Open a portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for the instructor to merge your setup PR.
+2. Click **Fork → Create fork**. Already have a fork? Click **Sync fork → Update branch** first.
+3. In your fork, click the branch dropdown (usually `main`). Create a branch such as `feature/portfolio-update`.
+4. Open `profiles/your-github-username/`. Edit `index.html` and `profile.json` with your details. CSS and JavaScript are optional. Your avatar and username are already set. No files to copy.
+5. For each edited file, click **Commit changes** and commit to your new branch.
+6. Click **Compare & pull request**. Base: instructor's `main`. Compare: your fork's new branch. In the description, replace the example with your actual issue number: `Closes #12`. Submit the PR.
+7. Wait for GitSensei checks and instructor review. Once merged, your portfolio appears on the [live website](https://jnyananjan.github.io/DevVerse-Portfolio/).
 
-Don't copy this README into your portfolio. Your folder should contain exactly four files. No API key, icon downloads, or npm install is needed.
+### Prefer Git on your laptop?
 
-[Full workshop guide](../README.md)
+After forking and syncing, replace YOUR-HANDLE with your GitHub username:
+
+```sh
+git clone https://github.com/YOUR-HANDLE/DevVerse-Portfolio.git
+cd DevVerse-Portfolio
+git switch -c feature/portfolio-update
+# Edit your four files inside profiles/YOUR-HANDLE/
+git add profiles/YOUR-HANDLE
+git commit -m "Add my portfolio"
+git push -u origin feature/portfolio-update
+```
+
+Open the PR on GitHub as described in step 6. Only edit your own folder; do not change shared files.
