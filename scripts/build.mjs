@@ -1,0 +1,43 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { files, maxFileBytes, validateProfile, username } from "./rules.mjs";
+
+const root = new URL("../", import.meta.url);
+const dist = new URL("dist/", root);
+const profilesDir = new URL("profiles/", root);
+const people = await fs.readdir(profilesDir, { withFileTypes: true });
+const profiles = [];
+
+// Validate all inputs before producing output. The public site contains only
+// the intended assets, never workflow files, Git metadata, or private files.
+for (const person of people) {
+  if (!person.isDirectory() || username(person.name) !== person.name)
+    throw new Error("Invalid profile folder: " + person.name);
+  const folder = new URL(person.name + "/", profilesDir);
+  const entries = await fs.readdir(folder, { withFileTypes: true });
+  if (entries.map(x => x.name).sort().join(",") !== [...files].sort().join(",") ||
+      entries.some(x => !x.isFile() || x.isSymbolicLink()))
+    throw new Error("Expected exactly four regular files: " + person.name);
+  for (const file of files) {
+    const info = await fs.lstat(new URL(file, folder));
+    if (info.size === 0 || info.size > maxFileBytes) throw new Error("Invalid file size: " + person.name + "/" + file);
+  }
+  const profile = JSON.parse(await fs.readFile(new URL("profile.json", folder),"utf8"));
+  const errors = validateProfile(profile, person.name);
+  if (errors.length) throw new Error(person.name + ": " + errors.join(" "));
+  profiles.push(profile);
+}
+profiles.sort((a,b) => a.name.localeCompare(b.name));
+await fs.rm(dist, { recursive: true, force: true });
+await fs.mkdir(new URL("profiles/", dist), { recursive: true });
+for (const name of ["index.html","style.css","script.js"])
+  await fs.copyFile(new URL(name,root), new URL(name,dist));
+for (const profile of profiles) {
+  const target = new URL("profiles/" + profile.username + "/", dist);
+  await fs.mkdir(target, { recursive: true });
+  for (const name of files)
+    await fs.copyFile(new URL(profile.username + "/" + name, profilesDir), new URL(name,target));
+}
+await fs.writeFile(new URL("profiles.json",dist), JSON.stringify(profiles,null,2)+"\n");
+await fs.writeFile(new URL(".nojekyll",dist), "");
+console.log("Built " + profiles.length + " portfolios in " + path.basename(dist.pathname.replace(/\/$/,"")) + "/");

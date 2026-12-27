@@ -1,0 +1,30 @@
+name: Add my portfolio
+description: Claim your own student portfolio folder
+title: "[Portfolio] "
+labels: ["portfolio"]
+body:
+  - type: dropdown
+    id: mission
+    attributes:
+      label: Portfolio mission
+      options:
+        - Add or update my portfolio
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What will you add?
+      description: Briefly describe the layout, skills or projects you plan to include. Do not include private information.
+      placeholder: I will add a short introduction, skills and one project.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Publication checklist
+      options:
+        - label: I will only publish information I am comfortable sharing.
+          required: true
+        - label: I will edit only my own folder and wait for review.
+          required: true

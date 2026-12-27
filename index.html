@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A collection of student portfolios, built together through Git and GitHub.">
+  <title>DevVerse | Class Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./"><span class="mark">&lt;/&gt;</span> DevVerse</a>
+    <span class="pill">MISSION 01 / PORTFOLIO</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow"><span class="dot"></span> BUILT TOGETHER · LEARN BY SHIPPING</p>
+      <h1>One class.<br><span>Many developers.</span></h1>
+      <p>Every portfolio is a real contribution. Make your own space, open a pull request and ship your first piece of the web.</p>
+      <a class="primary" href="#directory">Explore the directory <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="#contribute">How to contribute</a>
+    </section>
+    <section id="directory" class="directory" aria-labelledby="directory-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE COMMUNITY</p><h2 id="directory-title">Meet the builders.</h2></div>
+        <span id="count" class="count" aria-live="polite">Loading profiles…</span>
+      </div>
+      <label for="search">Find a classmate</label>
+      <input id="search" type="search" placeholder="Search names, GitHub handles or skills" autocomplete="off">
+      <p id="status" role="status">Loading the portfolio directory…</p>
+      <div id="cards" class="grid"></div>
+    </section>
+    <section id="contribute" class="contribute">
+      <p class="eyebrow">FIRST CONTRIBUTION</p>
+      <h2>Claim your space.</h2>
+      <ol>
+        <li>Open the repository and create an Add my portfolio issue.</li>
+        <li>Fork, clone and copy the starter template into <code>profiles/your-github-handle/</code>.</li>
+        <li>Customize your own HTML, CSS, JavaScript and profile.json. Open a PR and link your issue.</li>
+        <li>After instructor review and merge, your portfolio joins the directory.</li>
+      </ol>
+      <p>Use only public-facing details you are comfortable sharing. No phone numbers, credentials or private information.</p>
+    </section>
+  </main>
+  <footer>DEVVERSE <span>Made by the class, for the class.</span></footer>
+</body>
+</html>

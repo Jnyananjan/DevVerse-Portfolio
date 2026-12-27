@@ -1,0 +1,28 @@
+name: GitSensei portfolio review
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+permissions: {}
+concurrency:
+  group: portfolio-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    steps:
+      # IMPORTANT: checkout only the trusted base revision. Never checkout
+      # a contributor's head or execute their code in pull_request_target.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Verify folder ownership, linked issue and metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/github-bot.mjs pr

@@ -1,0 +1,26 @@
+name: GitSensei issue coach
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions: {}
+concurrency:
+  group: portfolio-issue-${{ github.repository }}-${{ github.event.issue.user.login }}
+  cancel-in-progress: false
+jobs:
+  triage:
+    # Private demo = no hosted runner and no private Actions minutes consumed.
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Give the student their folder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/github-bot.mjs issue
