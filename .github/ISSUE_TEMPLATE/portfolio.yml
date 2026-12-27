@@ -1,28 +1,27 @@
 name: Add my portfolio
-description: Claim your own student portfolio folder
+description: Get your own folder and publish your first portfolio.
 title: "[Portfolio] "
 labels: ["portfolio"]
 body:
-  - type: dropdown
-    id: mission
+  - type: markdown
     attributes:
-      label: Portfolio mission
-      options:
-        - Add or update my portfolio
-    validations:
-      required: true
+      value: |
+        **Welcome to DevVerse!**
+        Add your name after `[Portfolio]` in the title, complete the form, and submit.
+        GitSensei will tell you which folder to edit.
+        [Read the quick start](https://github.com/Jnyananjan/DevVerse-Portfolio/tree/main/template).
   - type: textarea
     id: plan
     attributes:
       label: What will you add?
-      description: Briefly describe the layout, skills or projects you plan to include. Do not include private information.
-      placeholder: I will add a short introduction, skills and one project.
+      description: One or two lines about your skills or projects. Only share public information.
+      placeholder: "Example: My introduction, Python skills and a calculator project."
     validations:
       required: true
   - type: checkboxes
     id: consent
     attributes:
-      label: Publication checklist
+      label: Before submitting
       options:
         - label: I will only publish information I am comfortable sharing.
           required: true

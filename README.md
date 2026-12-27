@@ -1,7 +1,9 @@
 # DevVerse • Class Portfolio
 A beginner-friendly Git and GitHub workshop where every student publishes their own small portfolio through an issue, branch, commit and PR. No framework, database, API key, npm install or AI service is required. The website uses plain HTML, CSS and JavaScript. Automation scripts use Node's standard library.
 
-## Preview the private demo (zero hosted Actions minutes)
+**Live:** [Class portfolio directory](https://jnyananjan.github.io/DevVerse-Portfolio/) · [Quick start](template/README.md)
+
+## Preview locally (no hosted Actions minutes)
 
 Requires Node.js (already installed if you use Node development) and Python 3. From a cloned repository:
 
@@ -14,7 +16,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open http://localhost:8000 in your browser. On Windows, use `py -m http.server 8000 --bind 127.0.0.1 --directory dist` if `python` is not recognized. Stop with Ctrl+C. The demo prints an issue response, a valid PR, and a rejected edit to the shared homepage. No network or credentials are needed.
 
-All hosted workflow jobs explicitly skip private repositories; **do not remove these guards while your included compute allowance is exhausted.** The GitHub bot cannot actually comment automatically in the private demo without a runner; use the local simulation. Nothing is publicly deployed. Standard hosted runners are free on public repos under [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+All hosted workflow jobs explicitly skip private repositories; **do not remove these guards while your included compute allowance is exhausted.** When the repository is private, the GitHub bot cannot comment automatically without a runner; use the local simulation. This repository is now public, so the normal workflows run on standard public hosted runners. Standard hosted runners are free on public repos under [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 
 ## Directory
 
@@ -47,16 +49,20 @@ git switch -c portfolio/YOUR-HANDLE
 On Windows PowerShell:
 
 ```powershell
-Copy-Item -Recurse template "profiles/YOUR-HANDLE"
+New-Item -ItemType Directory -Force "profiles/YOUR-HANDLE"
+Copy-Item template/index.html,template/style.css,template/script.js,template/profile.json "profiles/YOUR-HANDLE/"
 ```
 
 On Linux/macOS:
 
 ```sh
-cp -R template profiles/YOUR-HANDLE
+mkdir -p profiles/YOUR-HANDLE
+cp template/index.html template/style.css template/script.js template/profile.json profiles/YOUR-HANDLE/
 ```
 
 Use your actual GitHub handle in lowercase. If this is an update to your existing folder, edit it rather than recopying.
+
+Do not copy the starter README into your own folder.
 
 4. In `index.html`, change the title, h1, role, about, skills, project title and URL. GitHub avatars, usernames, link and prebuilt icons work automatically; there is no icon or image upload needed. Keep `style.css` and `script.js` as provided, or experiment with them when you are comfortable. In `profile.json`, set your public name, handle, role, bio and skills so the directory can find you. **Do not edit the shared index, another student folder or workflows.** Preview locally with the build command above.
 5. Stage only your folder and publish your branch:
@@ -67,7 +73,7 @@ git commit -m "Add my portfolio"
 git push -u origin portfolio/YOUR-HANDLE
 ```
 
-Open a PR against the instructor's main branch; use the provided PR template and replace its issue number with a real `Closes #12` line. GitSensei checks your folder ownership, linked issue, exact four files, regular file modes, size and metadata. It never executes contributor code or automatically merges. Fix failed checks and request instructor review.
+Open a PR against the instructor's main branch; use the provided PR template and replace its issue number with a real `Closes #12` line. GitSensei checks your folder ownership, linked issue, exact four files, regular file modes, size and metadata. Open the PR Checks tab to see the read-only validation summary. GitSensei never executes contributor code or automatically merges. GitHub may require approval for the first fork workflow run. Fix failed checks and request instructor review.
 
 ## Instructor checklist
 
@@ -84,4 +90,4 @@ When you choose to launch publicly:
 
 A GitHub issue form gives us required fields, a real author identity, issue history and a discussion thread. GitSensei reads the event's authenticated author, not a username entered in a text field. Each student's own metadata is kept in their folder. DevVerse can later collect issues and PRs centrally across repositories.
 
-**Status:** exercise repository, not the full DevVerse platform. No public release is enabled in the private demo.
+**Status:** live workshop exercise, not the full DevVerse platform. Main is protected; review student HTML, CSS and JavaScript before merging. The PR check is read-only and does not require a privileged fork event.
