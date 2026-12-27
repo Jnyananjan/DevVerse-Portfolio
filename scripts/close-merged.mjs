@@ -39,7 +39,7 @@ async function verifyProfile(commit,owner) {
   } catch { return null; }
 }
 const seen=new Set();
-const header=`<img src="https://raw.githubusercontent.com/${repo}/main/docs/checker-buddy.svg" width="42" height="42" alt="Checker Buddy"> **Checker Buddy**\n\n`;
+const header=process.env.CHECKER_BUDDY_TOKEN ? "" : `<img src="https://raw.githubusercontent.com/${repo}/main/docs/checker-buddy.svg" width="42" height="42" alt="Checker Buddy"> **Checker Buddy**\n\n`;
 for (const commit of commits) {
   if (!hash.test(commit)) throw Error("Invalid commit SHA.");
   const attached=await api("GET",`commits/${commit}/pulls?per_page=100`,undefined,true);

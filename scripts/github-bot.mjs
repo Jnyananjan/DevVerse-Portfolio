@@ -40,7 +40,7 @@ function comment(repo, number, marker, body, skipLegacy=false) {
 
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
 const repo = process.env.GITHUB_REPOSITORY;
-function buddyHeader() { return `<img src="https://raw.githubusercontent.com/${repo}/main/docs/checker-buddy.svg" width="42" height="42" alt="Scout, Checker Buddy mascot"> **Checker Buddy**\n\n`; }
+function buddyHeader() { return replyToken ? "" : `<img src="https://raw.githubusercontent.com/${repo}/main/docs/checker-buddy.svg" width="42" height="42" alt="Scout, Checker Buddy mascot"> **Checker Buddy**\n\n`; }
 if (event.repository?.private !== false) {
   console.log("Checker Buddy disabled on private demo repositories.");
   process.exit(0);

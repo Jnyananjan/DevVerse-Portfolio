@@ -40,7 +40,7 @@ else if(method==='POST'||method==='PATCH'){
     assert.match(comments[0].body,/Checker Buddy/);
     assert.match(comments[0].body,/Your folder is ready/);
     assert.match(comments[1].body,/checker-buddy:folder-ready/);
-    if(appMode){assert.match(db.comments[0].body,/GitSensei old copying instructions/);assert.ok(comments.every(c=>c.user.login==="devverse-checker-buddy[bot]"));}
+    if(appMode){assert.match(db.comments[0].body,/GitSensei old copying instructions/);assert.ok(comments.every(c=>c.user.login==="devverse-checker-buddy[bot]"));assert.ok(comments.every(c=>!c.body.includes("checker-buddy.svg")&&!c.body.includes("**Checker Buddy**")));} else {assert.ok(comments.every(c=>c.body.includes("checker-buddy.svg")));}
 
     assert.throws(()=>execFileSync(process.execPath,["scripts/github-bot.mjs","sync"],{cwd:root,env:{...env,GITHUB_REF:"refs/heads/fork"},stdio:"pipe"}));
   }finally{rmSync(root,{recursive:true,force:true});}
