@@ -1,9 +1,10 @@
 // Only run from a trusted committed branch. Never execute contributor code.
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { profileFromHtml } from "./profile-html.mjs";
 import { matchClaim, closingMentions } from "./claims.mjs";
 import { provisionStarter, starterFiles, setupChanges } from "./starter.mjs";
-import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username } from "./rules.mjs";
+import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username, validProfileFiles } from "./rules.mjs";
 
 function gh(...args) {
   return execFileSync("gh", args, { encoding:"utf8", maxBuffer:10 * 1024 * 1024 });
@@ -65,7 +66,7 @@ if (process.argv[2] === "issue") {
     const folder = `https://github.com/${repo}/tree/main/profiles/${owner}`;
     extra = setup.state === "ready"
       ? `\n\n✅ Your folder is ready: [Open your files](${setup.url}). If you've already forked, sync your fork first.`
-      : `\n\n⏳ The starter files have been generated. Instructor: [${setup.state === "manual-review" ? "Open the setup PR" : "Review and merge the setup PR"}](${setup.url}). After the setup PR is merged, [your four files](${folder}) will be ready on main.`;
+      : `\n\n⏳ The starter files have been generated. Instructor: [${setup.state === "manual-review" ? "Open the setup PR" : "Review and merge the setup PR"}](${setup.url}). After the setup PR is merged, [your three files](${folder}) will be ready on main.`;
     extra += `\n\n[Student quick start](https://github.com/${repo}/blob/main/template/README.md)`;
   }
   comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->", buddyHeader()+result.comment+extra);
@@ -78,8 +79,8 @@ if (process.argv[2] === "issue") {
     const owner = username(issue.user.login);
     if (issues.some(x=>x.number<issue.number && !x.pull_request && username(x.user?.login)===owner && triageIssue(x).label==="portfolio")) continue;
     const folder = new URL("../profiles/" + owner + "/", import.meta.url);
-    if (!existsSync(new URL("profile.json",folder))) continue;
-    const profile = JSON.parse(readFileSync(new URL("profile.json",folder),"utf8"));
+    if (!existsSync(new URL("index.html",folder))) continue;
+    const profile = profileFromHtml(readFileSync(new URL("index.html",folder),"utf8"),owner);
     if (!isStarterProfile(profile,owner)) continue;
     const url = `https://github.com/${repo}/tree/main/profiles/${owner}`;
     // Refresh the initial message (including old GitSensei copy instructions) and
@@ -87,7 +88,7 @@ if (process.argv[2] === "issue") {
     comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->",
       buddyHeader()+triageIssue(issue).comment+`\n\n✅ [Your folder is ready on main](${url}). [Student guide](https://github.com/${repo}/blob/main/template/README.md)`);
     comment(repo, issue.number, "<!-- checker-buddy:folder-ready -->",
-      buddyHeader()+`✅ Your four files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`);
+      buddyHeader()+`✅ Your three files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`);
   }
 } else if (process.argv[2] === "pr") {
   const pr = event.pull_request;
@@ -144,13 +145,13 @@ if (process.argv[2] === "issue") {
       const children = api(`repos/${headRepo}/git/trees/${parent.sha}`);
       const folder = children.tree.find(x=>x.path===owner&&x.type==="tree");
       const tree = api(`repos/${headRepo}/git/trees/${folder.sha}`);
-      if (tree.truncated || tree.tree.map(x=>x.path).sort().join(",")!==[...files].sort().join(",") ||
+      if (tree.truncated || !validProfileFiles(tree.tree.map(x=>x.path),!setup) ||
         tree.tree.some(x=>x.type!=="blob"||x.mode!=="100644"||!x.size||x.size>maxFileBytes))
-        throw new Error("Your portfolio must contain exactly four regular files within the size limit.");
-      const metadata = tree.tree.find(x=>x.path==="profile.json");
-      const blob = api(`repos/${headRepo}/git/blobs/${metadata.sha}`);
-      if(blob.encoding!=="base64") throw new Error("Invalid JSON file encoding.");
-      const profile = JSON.parse(Buffer.from(blob.content,"base64").toString("utf8"));
+        throw new Error("Your portfolio must contain three regular portfolio files (legacy JSON optional) within the size limit.");
+      const html = tree.tree.find(x=>x.path==="index.html");
+      const blob = api(`repos/${headRepo}/git/blobs/${html.sha}`);
+      if(blob.encoding!=="base64") throw new Error("Invalid HTML file encoding.");
+      const profile = profileFromHtml(Buffer.from(blob.content,"base64").toString("utf8"),owner);
       if (setup) {
         const expected = starterFiles(owner);
         for (const entry of tree.tree) {
@@ -164,8 +165,8 @@ if (process.argv[2] === "issue") {
   }
   const result = errors.length
     ? "❌ Portfolio checks need attention:\n"+errors.map(e=>"- "+e.replace(/[\r\n]/g," ")).join("\n")+
-      "\n\nHow to fix:\n1. Open the Files changed tab and keep only the four files in your own folder.\n2. Make sure profile.json has your real public name, role, introduction and GitHub username.\n3. Wait for your valid portfolio issue, or ask your instructor if multiple claims match. An issue number is optional unless you need to clarify.\n4. Commit and push the corrections to the same branch. The check runs again.\n\n[Student guide](https://github.com/"+repo+"/blob/main/template/README.md)"
-    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership and profile metadata passed. Matched issue #"+issueNumber+". Checker Buddy marks it Completed only after merge. Human review of the HTML/CSS/JS is still required; Checker Buddy never merges PRs.";
+      "\n\nHow to fix:\n1. Open the Files changed tab and keep only your HTML, CSS or JavaScript files in your own folder.\n2. Update your real public name, role, About paragraph and skills in index.html. Leave the template classes in place. No JSON editing needed.\n3. Wait for your valid portfolio issue, or ask your instructor if multiple claims match. An issue number is optional unless you need to clarify.\n4. Commit and push the corrections to the same branch. The check runs again.\n\n[Student guide](https://github.com/"+repo+"/blob/main/template/README.md)"
+    : setup ? "✅ Exact trusted starter files verified. Instructor can merge; the profile remains unpublished until customized." : "✅ Folder ownership and HTML profile metadata passed. Matched issue #"+issueNumber+". Checker Buddy marks it Completed only after merge. Human review of the HTML/CSS/JS is still required; Checker Buddy never merges PRs.";
   // PR validation is read-only: no elevated fork permissions or PR comments.
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## Checker Buddy portfolio review\n\n"+result+"\n");
   console.log(result);

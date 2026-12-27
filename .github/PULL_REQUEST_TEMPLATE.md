@@ -4,5 +4,5 @@
 <!-- One line about your portfolio. -->
 
 - [ ] I edited only my own portfolio folder.
-- [ ] I tested my page and checked that my GitHub username matches profile.json.
+- [ ] I tested my page and filled in my visible name, role, About and skills in index.html.
 - [ ] Everything is safe to publish publicly.

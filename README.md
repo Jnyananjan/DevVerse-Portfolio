@@ -8,7 +8,7 @@ Learn GitHub by publishing your own portfolio. Plain HTML, CSS and JavaScript. N
 
 [![Illustrated contribution steps](docs/workshop-flow.svg)](template/README.md)
 
-Checker Buddy prepares the four starter files for your GitHub handle. The instructor must merge the setup PR before you fork or sync. Unfinished starter profiles stay off the website. Your finished work is published only after instructor review. Checker Buddy automatically matches your open claim to your portfolio PR and marks it Completed after merge; Pages publication is checked separately.
+Checker Buddy prepares the three starter files for your GitHub handle. The instructor must merge the setup PR before you fork or sync. Unfinished starter profiles stay off the website. Your finished work is published only after instructor review. Edit index.html once; the build extracts the visible name, role, About and skills and generates the public JSON automatically. Checker Buddy automatically matches your open claim to your portfolio PR and marks it Completed after merge; Pages publication is checked separately.
 
 ## Preview locally
 
@@ -23,7 +23,7 @@ Open http://127.0.0.1:8000. Stop with Ctrl+C. Preview and validation use only yo
 ## Workshop files
 
 ```
-profiles/<your-handle>/  # edit only these four files
+profiles/<your-handle>/  # edit index.html; CSS/JS optional
 template/                # starter and student guide
 scripts/                 # Checker Buddy, preview and build
 tests/                   # regression tests

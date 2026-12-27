@@ -36,7 +36,7 @@
       const latest = issue.prs[0];
       const setup = issue.setup.find(pr => pr.state === "open");
       let stage = issue.folderReady ? "Folder ready" : "Requested";
-      let detail = issue.folderReady ? "Four files exist on default branch" : setup ? "Setup PR waiting for review" : "Waiting for folder";
+      let detail = issue.folderReady ? "Three files exist on default branch" : setup ? "Setup PR waiting for review" : "Waiting for folder";
       let needsHelp = issue.labels.some(x => ["needs-info", "duplicate", "needs-help"].includes(x));
       if (latest?.state === "open") {
         stage = "PR submitted";

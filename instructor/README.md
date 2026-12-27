@@ -27,7 +27,7 @@ Omit `--site-url` if that repo has no equivalent public profile feed. Publicatio
 ## Progress
 
 - **Requested:** issue exists; starter folder is not on the default branch.
-- **Folder ready:** four required files are present; student can edit.
+- **Folder ready:** three required files are present; student can edit.
 - **PR submitted:** linked PR is open, or merged but publication hasn't been verified.
 - **Published:** linked PR merged and the profile appears in the observed live directory. This does not prove the exact newest revision is deployed.
 - **Needs help:** missing information, duplicate claim, failed checks, or a PR closed without merging.

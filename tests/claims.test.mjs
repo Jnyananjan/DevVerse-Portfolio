@@ -87,11 +87,11 @@ test("trusted push entry point verifies real Git tree and only closes through mo
     git("init","-q");git("add","scripts");git("commit","-qm","trusted initial main");
     const before=git("rev-parse","HEAD");
     const folder=join(root,"profiles","alice");mkdirSync(folder,{recursive:true});
-    const generated=starterFiles("alice");generated["profile.json"]=JSON.stringify(profile);
+    const generated=starterFiles("alice");generated["index.html"]=generated["index.html"].replaceAll("Your Name",profile.name).replace("Your role or focus",profile.role).replace("A short introduction.",profile.bio);
     for(const [name,data] of Object.entries(generated))writeFileSync(join(folder,name),data);
     git("add","profiles");git("commit","-qm","fictional accepted portfolio");
     const after=git("rev-parse","HEAD");
-    const db={pr:{...pr,merge_commit_sha:after,changed_files:4},issue,comments:[],writes:[],
+    const db={pr:{...pr,merge_commit_sha:after,changed_files:files.length},issue,comments:[],writes:[],
       changes:files.map(name=>({filename:"profiles/alice/"+name,status:"added"}))};
     writeFileSync(join(root,"fixture.json"),JSON.stringify(db));
     writeFileSync(join(root,"event.json"),JSON.stringify({ref:"refs/heads/main",before,after,forced:false,repository:{private:false,full_name:repo}}));

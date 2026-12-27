@@ -14,12 +14,12 @@ test("first accepted complete profile date, not starter or later update",()=>{
     assert.equal(firstPublishedAt(root,"alice"),undefined);
     git(["init","-q"]);
     mkdirSync(join(root,"profiles/alice"),{recursive:true});
-    const file=join(root,"profiles/alice/profile.json");
-    const start=JSON.parse(starterFiles("alice")["profile.json"]);
-    writeFileSync(file,JSON.stringify(start));git(["add","."]);git(["commit","-qm","starter"],"2020-01-01T12:00:00Z");
+    const file=join(root,"profiles/alice/index.html");
+    const start=starterFiles("alice")["index.html"];
+    writeFileSync(file,start);git(["add","."]);git(["commit","-qm","starter"],"2020-01-01T12:00:00Z");
     assert.equal(firstPublishedAt(root,"alice"),undefined);
-    writeFileSync(file,JSON.stringify({...start,name:"Alice Example",role:"Student developer",bio:"Learning Git and web development."}));git(["add","."]);git(["commit","-qm","publish"],"2020-01-02T12:00:00Z");
-    writeFileSync(file,JSON.stringify({...start,name:"Alice Example",role:"Web developer",bio:"Learning Git and web development."}));git(["add","."]);git(["commit","-qm","update"],"2020-01-03T12:00:00Z");
+    writeFileSync(file,start.replaceAll("Your Name","Alice Example").replace("Your role or focus","Student developer").replace("A short introduction.","Learning Git and web development."));git(["add","."]);git(["commit","-qm","publish"],"2020-01-02T12:00:00Z");
+    writeFileSync(file,start.replaceAll("Your Name","Alice Example").replace("Your role or focus","Web developer").replace("A short introduction.","Learning Git and web development."));git(["add","."]);git(["commit","-qm","update"],"2020-01-03T12:00:00Z");
     assert.equal(firstPublishedAt(root,"alice"),"2020-01-02T12:00:00.000Z");
     assert.equal(firstPublishedAt(root,"../bad"),undefined);
   }finally{rmSync(root,{recursive:true,force:true});}
