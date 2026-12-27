@@ -2,6 +2,7 @@
 // No student code execution, branch/PR mutations, or new App permissions.
 import { readFileSync, appendFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { isStudentMerge, isTrustedBuddy } from "./claims.mjs";
 import { profileFromHtml } from "./profile-html.mjs";
 import { username, validateChanges, validateProfile, validProfileFiles, maxFileBytes } from "./rules.mjs";
@@ -62,8 +63,8 @@ export async function appreciateMerged({pr,repo,repoOwner,api,isAncestor,verifyP
   return {state:"posted",url:result.html_url};
 }
 
-// Called from the existing post-Pages-deployment sync step. Native Actions
-// token stays read-only; App token is used solely for the PR conversation comment.
+// Called only by the dedicated post-Pages-deployment appreciation job.
+// Native token is read-only; separate App token has pull-requests:write only.
 export async function celebratePublished() {
   const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
   const repo=process.env.GITHUB_REPOSITORY;
@@ -76,26 +77,7 @@ export async function celebratePublished() {
   const head=process.env.GITHUB_SHA;
   const git=(...args)=>execFileSync("git",args,{encoding:"utf8",timeout:30000,maxBuffer:8*1024*1024,stdio:["ignore","pipe","pipe"]}).trim();
   if(!shaPattern.test(head)||git("rev-parse","HEAD")!==head)throw Error("Unverified checkout.");
-  // No extra PR permission: these are publicly readable REST resources in this
-  // public repository. Never attach an App key/token to public requests.
-  async function publicPR(endpoint,paginate=false) {
-    const base="https://api.github.com/repos/"+officialRepo+"/";
-    let results=[];
-    for(let page=1;page<=10;page++){
-      const url=new URL(base+endpoint);
-      if(paginate)url.searchParams.set("page",String(page));
-      const r=await fetch(url,{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"DevVerse-Checker-Buddy"},credentials:"omit",redirect:"error",signal:AbortSignal.timeout(10000)});
-      if(!r.ok)throw Error("Public PR read HTTP "+r.status);
-      const data=await r.json();
-      if(!paginate)return data;
-      if(!Array.isArray(data))throw Error("Invalid public PR list");
-      results.push(...data);
-      if(!r.headers.get("link")?.includes('rel="next"'))return results;
-    }
-    throw Error("PR file listing exceeded safe limit");
-  }
   async function api(method,endpoint,data,paginate=false) {
-    if(method==="GET"&&/^pulls(?:[?]|\/[1-9]\d*(?:$|\/files[?]))/.test(endpoint))return publicPR(endpoint,paginate);
     if(method!=="GET"&&!(method==="POST"&&/^issues\/[1-9]\d*\/comments$/.test(endpoint)))throw Error("Unexpected write target");
     const args=["api","repos/"+repo+"/"+endpoint,"--method",method];
     if(paginate)args.push("--paginate","--slurp");
@@ -156,3 +138,5 @@ export async function celebratePublished() {
   }
 }
 
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await celebratePublished();

@@ -53,19 +53,22 @@ test("only verified live HTML and roster metadata qualifies",async()=>{
   assert.equal(await verifyLivePortfolio(profile,async url=>url.endsWith("profiles.json")?{status:200,json:async()=>[]}:{status:200,text:async()=>html}),false);
   assert.equal(await verifyLivePortfolio(profile,async url=>url.endsWith("profiles.json")?{status:200,json:async()=>[profile]}:{status:200,text:async()=>html.replaceAll("Alice Example","Other person")}),false);
 });
-test("existing sync job runs after deployment with no new permissions and no PR secrets",()=>{
+test("dedicated appreciation job runs after deployment, with explicit read token and only App PR-write",()=>{
  const yml=readFileSync(new URL("../.github/workflows/pages.yml",import.meta.url),"utf8");
- const notify=yml.split("  notify-ready:")[1];
+ const notify=yml.split("  notify-ready:")[1].split("  celebrate:")[0];
+ const celebrate=yml.split("  celebrate:")[1];
  const bot=readFileSync(new URL("../scripts/github-bot.mjs",import.meta.url),"utf8");
  const pr=readFileSync(new URL("../.github/workflows/pr-bot.yml",import.meta.url),"utf8");
- assert.match(notify,/needs: deploy/);
+ assert.match(celebrate,/needs: deploy/);
+ assert.match(celebrate,/pull-requests: read/);
+ assert.match(celebrate,/permission-pull-requests: write/);
+ assert.doesNotMatch(celebrate,/permission-contents: write|permission-issues: write/);
+ assert.match(celebrate,/run: node scripts\/celebrate-merged\.mjs/);
  assert.match(notify,/permission-issues: write/);
- assert.doesNotMatch(notify,/permission-contents: write/);
- assert.match(notify,/run: node scripts\/github-bot\.mjs sync/);
- assert.match(bot.split('process.argv[2] === "sync"')[1].split('process.argv[2] === "pr"')[0],/await celebratePublished/);
+ assert.doesNotMatch(notify,/permission-pull-requests: write/);
+ assert.doesNotMatch(bot,/await celebratePublished/);
  assert.doesNotMatch(pr,/CHECKER_BUDDY_PRIVATE_KEY|CHECKER_BUDDY_TOKEN/);
 });
-
 test("denied App PR comment is reported without retrying or failing the Pages job",async()=>{
  const f=fixture();let attempts=0;
  const result=await appreciateMerged({...f.opts,api:async(method,...args)=>{
