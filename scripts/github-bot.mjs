@@ -2,7 +2,6 @@
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { profileFromHtml } from "./profile-html.mjs";
-import { celebratePublished } from "./celebrate-merged.mjs";
 import { matchClaim, closingMentions, isTrustedBuddy } from "./claims.mjs";
 import { provisionStarter, starterFiles, setupChanges } from "./starter.mjs";
 import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username, validProfileFiles } from "./rules.mjs";
@@ -103,7 +102,6 @@ if (process.argv[2] === "issue") {
     comment(repo, issue.number, "<!-- checker-buddy:folder-ready -->",
       buddyHeader()+`✅ Your three files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`,true);
   }
-  if (repo === "Jnyananjan/DevVerse-Portfolio") await celebratePublished();
 } else if (process.argv[2] === "pr") {
   const pr = event.pull_request;
   if (pr.head?.repo?.full_name === repo && pr.user?.login === event.repository.owner.login &&
