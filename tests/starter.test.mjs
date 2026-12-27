@@ -1,16 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { files, isStarterProfile, validateProfile } from "../scripts/rules.mjs";
+import { profileFromHtml } from "../scripts/profile-html.mjs";
 import { starterFiles, starterBranch, setupChanges, provisionStarter } from "../scripts/starter.mjs";
 
 const sha = "a".repeat(40);
 const ctx = { repo:"owner/repo", owner:"alice", issueNumber:4, baseSha:sha };
-test("only the four trusted files are generated; handle is authenticated", () => {
+test("only the three trusted files are generated; handle is authenticated", () => {
   const generated = starterFiles("Alice");
   assert.deepEqual(Object.keys(generated), files);
   assert.match(generated["index.html"], /@alice/);
   assert.ok(!generated["index.html"].includes("your-github-handle"));
-  const metadata = JSON.parse(generated["profile.json"]);
+  const metadata = profileFromHtml(generated["index.html"], "alice");
   assert.ok(isStarterProfile(metadata,"alice"));
   assert.deepEqual(validateProfile(metadata,"alice",{allowStarter:true}),[]);
   assert.ok(validateProfile(metadata,"alice").length);
@@ -18,11 +19,11 @@ test("only the four trusted files are generated; handle is authenticated", () =>
   assert.equal(starterBranch("Alice"),"starter/alice");
 });
 test("partial placeholder edits cannot publish", () => {
-  const start=JSON.parse(starterFiles("alice")["profile.json"]);
+  const start=profileFromHtml(starterFiles("alice")["index.html"], "alice");
   assert.ok(validateProfile({...start,name:"Alice"},"alice",{allowStarter:true}).length);
   assert.deepEqual(validateProfile({...start,name:"Alice",role:"Developer",bio:"Learning GitHub and building projects."},"alice"),[]);
 });
-test("setup validation accepts precisely four new own files", () => {
+test("setup validation accepts precisely three new own files", () => {
   const items=files.map(name=>({filename:"profiles/alice/"+name,status:"added"}));
   assert.deepEqual(setupChanges(items,"alice"),[]);
   assert.ok(setupChanges(items.slice(1),"alice").length);
@@ -88,8 +89,7 @@ test("actual build skips placeholder folder but publishes customized profile",()
       const target=join(root,"profiles",user);mkdirSync(target,{recursive:true});
       const generated=starterFiles(user);
       if(customized){
-        const p={...JSON.parse(generated["profile.json"]),name:"Alice Example",role:"Student developer",bio:"Practicing Git and coding."};
-        generated["profile.json"]=JSON.stringify(p);
+        generated["index.html"]=generated["index.html"].replaceAll("Your Name","Alice Example").replace("Your role or focus","Student developer").replace("A short introduction.","Practicing Git and coding.");
       }
       for(const [name,contents] of Object.entries(generated))writeFileSync(join(target,name),contents);
     };
@@ -98,6 +98,8 @@ test("actual build skips placeholder folder but publishes customized profile",()
     const published=JSON.parse(readFileSync(join(root,"dist","profiles.json"),"utf8"));
     assert.deepEqual(published.map(x=>x.username),["alice"]);
     assert.ok(existsSync(join(root,"dist","profiles","alice","index.html")));
+    assert.deepEqual(JSON.parse(readFileSync(join(root,"dist","profiles","alice","profile.json"),"utf8")),published[0]);
+    assert.equal(published[0].bio,"Practicing Git and coding.");
     assert.ok(!existsSync(join(root,"dist","profiles","pending")));
   } finally {rmSync(root,{recursive:true,force:true});}
 });

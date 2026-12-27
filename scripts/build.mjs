@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { profileFromHtml } from "./profile-html.mjs";
 import { firstPublishedAt } from "./publish-history.mjs";
-import { files, maxFileBytes, validateProfile, isStarterProfile, username } from "./rules.mjs";
+import { files, maxFileBytes, validateProfile, isStarterProfile, username, validProfileFiles } from "./rules.mjs";
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -17,14 +18,14 @@ for (const person of people) {
     throw new Error("Invalid profile folder: " + person.name);
   const folder = new URL(person.name + "/", profilesDir);
   const entries = await fs.readdir(folder, { withFileTypes: true });
-  if (entries.map(x => x.name).sort().join(",") !== [...files].sort().join(",") ||
+  if (!validProfileFiles(entries.map(x => x.name)) ||
       entries.some(x => !x.isFile() || x.isSymbolicLink()))
-    throw new Error("Expected exactly four regular files: " + person.name);
-  for (const file of files) {
+    throw new Error("Expected three regular portfolio files (legacy JSON is optional): " + person.name);
+  for (const file of entries.map(x=>x.name)) {
     const info = await fs.lstat(new URL(file, folder));
     if (info.size === 0 || info.size > maxFileBytes) throw new Error("Invalid file size: " + person.name + "/" + file);
   }
-  const profile = JSON.parse(await fs.readFile(new URL("profile.json", folder),"utf8"));
+  const profile = profileFromHtml(await fs.readFile(new URL("index.html", folder),"utf8"),person.name);
   const errors = validateProfile(profile, person.name, { allowStarter: true });
   if (errors.length) throw new Error(person.name + ": " + errors.join(" "));
   if (!isStarterProfile(profile, person.name)) {
@@ -45,6 +46,7 @@ for (const profile of profiles) {
   await fs.mkdir(target, { recursive: true });
   for (const name of files)
     await fs.copyFile(new URL(profile.username + "/" + name, profilesDir), new URL(name,target));
+  await fs.writeFile(new URL("profile.json",target), JSON.stringify(profile,null,2)+"\n");
 }
 await fs.writeFile(new URL("profiles.json",dist), JSON.stringify(profiles,null,2)+"\n");
 await fs.writeFile(new URL(".nojekyll",dist), "");

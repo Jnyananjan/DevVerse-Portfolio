@@ -13,11 +13,7 @@ export function starterFiles(owner) {
   const root = new URL("../template/", import.meta.url);
   return Object.fromEntries(files.map(name => {
     let content = readFileSync(new URL(name, root), "utf8");
-    if (name === "profile.json") {
-      const profile = JSON.parse(content);
-      profile.username = owner;
-      content = JSON.stringify(profile, null, 2) + "\n";
-    } else if (name === "index.html") {
+    if (name === "index.html") {
       content = content.replaceAll("your-github-handle", owner);
     }
     if (Buffer.byteLength(content) > maxFileBytes || !content.length) throw new Error("Invalid starter file");
@@ -28,7 +24,7 @@ export function starterFiles(owner) {
 export function setupChanges(changed, owner) {
   const errors = validateChanges(changed, owner);
   if (changed.length !== files.length || changed.some(x => x.status !== "added"))
-    errors.push("A setup PR must add exactly the four starter files.");
+    errors.push("A setup PR must add exactly the three starter files.");
   return errors;
 }
 
@@ -66,8 +62,8 @@ export async function provisionStarter({api, repo, owner, issueNumber, baseSha})
   const prs = await api("GET", "pulls?state=open&base=main&head=" + encodeURIComponent(repo.split("/")[0] + ":" + branch));
   if (prs.length) return { state: "review", url: prs[0].html_url };
   const title = "Prepare portfolio for @" + owner;
-  const body = "Checker Buddy generated the four starter files from the trusted template.\n\nRefs #" + issueNumber +
-    "\n\nMerge after review to allocate the student's folder. Untouched starter metadata is excluded from the live website. This PR must not close the student's issue.";
+  const body = "Checker Buddy generated the three starter files from the trusted template.\n\nRefs #" + issueNumber +
+    "\n\nMerge after review to allocate the student's folder. Untouched starter HTML is excluded from the live website. This PR must not close the student's issue.";
   try {
     const pr = await api("POST", "pulls", { title, body, head: branch, base: "main" });
     return { state: "review", url: pr.html_url };

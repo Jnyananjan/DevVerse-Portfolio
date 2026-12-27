@@ -1,4 +1,4 @@
-import { triageIssue, validateChanges, validateProfile } from "./rules.mjs";
+import { triageIssue, validateChanges, validateProfile, files } from "./rules.mjs";
 import { matchClaim } from "./claims.mjs";
 const author = "demo-student";
 const issue = {
@@ -10,7 +10,7 @@ const issue = {
 };
 const result = triageIssue(issue);
 console.log("\n1. Demo issue created\n2. Checker Buddy label:", result.label, "\n3. Bot response:\n"+result.comment);
-const changes = ["index.html","style.css","script.js","profile.json"].map(name =>
+const changes = files.map(name =>
   ({ filename: result.folder+name, status: "added" }));
 const profile = { username:author,name:"Demo Student",role:"Web learner",bio:"Practising my first Git contribution.",skills:["HTML","CSS","JavaScript"] };
 const errors = [...validateChanges(changes,author),...validateProfile(profile,author)];

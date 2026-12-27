@@ -21,8 +21,8 @@ test("missing consent, duplicates and unrelated issues stay unclaimed",()=>{
   assert.equal(triageIssue(issue,true).label,"duplicate");
   assert.equal(triageIssue({...issue,title:"Bug"}).skip,true);
 });
-test("own four files pass while global edits and another person's folder fail",()=>{
-  assert.deepEqual(validateChanges(["index.html","style.css","script.js","profile.json"].map(f=>({filename:"profiles/alice/"+f,status:"added"})),"Alice"),[]);
+test("own three files pass while global edits and another person's folder fail",()=>{
+  assert.deepEqual(validateChanges(["index.html","style.css","script.js"].map(f=>({filename:"profiles/alice/"+f,status:"added"})),"Alice"),[]);
   for(const filename of ["index.html","profiles/bob/index.html",".github/workflows/pr-bot.yml","profiles/alice/../bob/index.html","profiles/alice/extra.js"])
     assert.equal(validateChanges([{filename,status:"modified"}],"Alice").length,1);
 });

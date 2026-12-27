@@ -1,38 +1,59 @@
 <!doctype html>
 <html lang="en">
+<!--
+  START HERE: Edit the text beside the EDIT comments below.
+  Keep the tag names and class names: they connect the design and directory.
+  Your GitHub username, avatar, project icons and directory data are automatic.
+  Ideas in the comments are examples, not details you need to copy.
+-->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <!-- OPTIONAL: Browser tab title. Example: Riya Sen | DevVerse. -->
   <title>Your Name | DevVerse</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
 <header class="header"><a class="brand" href="../../"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#315a40"/><path d="M13 10l-6 6 6 6m6-12 6 6-6 6" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>DevVerse</a><a class="back" href="../../">← All students</a></header>
-<!-- Edit the visible name, role, about, projects and skills. GitHub avatar and handle are automatic. -->
+<!-- Your personalized portfolio starts here. No need to edit the header above. -->
 <main><article class="sheet">
   <aside class="identity"><div class="profile-heading"><div class="avatar" id="avatar" aria-hidden="true"><span>YN</span></div><div class="name">
-      <!-- Edit your name here -->
+      <!-- EDIT 1: Your name. Example: Riya Sen. Shown on your profile and in the directory. -->
       <h1>Your Name</h1>
+      <!-- AUTOMATIC: GitHub username and photo. Leave these alone. -->
       <p class="handle" id="handle">@woott07</p>
     </div></div>
-    <!-- Edit your role here -->
+    <!-- EDIT 2: Your role or interest. Example: Python learner / Web developer. Shown under your name. -->
     <p class="role">Your role or focus</p>
-  <div class="links"><a id="github-link" href="https://github.com/woott07"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 7.49c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.09c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub<span>↗</span></a><!-- Optional website: replace the URL, or remove this link. --><a href="https://github.com/woott07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Website<span>↗</span></a></div></aside>
+  <div class="links">
+    <!-- AUTOMATIC: GitHub profile link. -->
+    <a id="github-link" data-social="github" href="https://github.com/woott07">GitHub<span>↗</span></a>
+    <!-- OPTIONAL 3: Instagram. Put your own handle inside the empty quotes, e.g. data-instagram="yourhandle".
+         Its logo and link are automatic. Leave empty if you do not use Instagram. -->
+    <a id="instagram-link" data-social="instagram" data-instagram="" hidden>Instagram<span>↗</span></a>
+    <!-- OPTIONAL: Replace the URL in href with your website or portfolio link. Delete this entire Website link if you have none. -->
+    <a data-social="website" href="https://github.com/woott07">Website<span>↗</span></a>
+  </div>
+  </aside>
   <div class="content">
     <section class="about">
       <h2>About</h2>
-      <!-- Edit your bio -->
+      <!-- EDIT 4: About you (one or two short sentences). Example: I enjoy building small apps and learning open source. Shown on the profile and directory. -->
       <p>A short introduction.</p>
     </section>
   <section>
       <h2>Projects</h2>
       <div class="project-list">
-        <!-- Change the project link, title and description. Copy a project block to add more. -->
-        <a class="project" href="https://github.com/woott07/your-project"><div class="project-icon second"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="7" width="32" height="26" rx="4"/><path d="M4 14h32M14 20l-5 4 5 4m12-8 5 4-5 4m-4-10-4 12"/></svg></div>
+        <!-- EDIT 5: Project link. Replace the URL in href with your real GitHub repository or project website.
+             Copy this whole <a> block to add another project.
+             OPTIONAL: Add data-icon="hardware" to this <a> tag, or use code, web, app, design. Default icon appears automatically. -->
+        <a class="project" href="https://github.com/woott07/your-project">
           <div>
+            <!-- Project title. Example: Calculator App. -->
             <h3>Your project</h3>
+            <!-- One-line description. Example: A simple calculator built with Python. -->
             <p>A short project description.</p>
           </div>
           <span class="arrow">↗</span></a>
@@ -40,7 +61,13 @@
     </section>
       <section>
       <h2>Skills</h2>
-      <ul class="skills"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+      <!-- EDIT 6: Add your skills as list items. Example: Python, Git, Figma. Copy or remove <li> items (1-8 skills).
+           These become skill badges and searchable keywords in the main directory. -->
+      <ul class="skills">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ul>
     </section>
   </div>
 </article>

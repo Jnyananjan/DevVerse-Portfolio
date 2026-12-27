@@ -1,5 +1,12 @@
 // Pure rules shared by the local exercises and Checker Buddy. No dependencies.
-export const files = ["index.html", "style.css", "script.js", "profile.json"];
+export const files = ["index.html", "style.css", "script.js"];
+// Existing forks may still contain the old JSON; it is never a content source.
+export function validProfileFiles(names, allowLegacy=true) {
+  const expected = new Set(files);
+  const actual = new Set(names);
+  return names.length === actual.size && files.every(f=>actual.has(f)) &&
+    names.every(f=>expected.has(f)||(allowLegacy&&f==="profile.json"));
+}
 export const maxFileBytes = 24 * 1024;
 export const username = value => typeof value === "string" &&
   /^(?=.{1,39}$)[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.toLowerCase())
@@ -14,17 +21,17 @@ function text(value, min, max) {
 export function isStarterProfile(profile, owner) {
   return profile && Object.keys(profile).sort().join(",") === "bio,name,role,skills,username" &&
     profile.username === username(owner) && profile.name === "Your Name" &&
-    profile.role === "Your role or focus" && profile.bio === "A short public introduction." &&
+    profile.role === "Your role or focus" && ["A short public introduction.","A short introduction."].includes(profile.bio) &&
     JSON.stringify(profile.skills) === '["HTML","CSS","JavaScript"]';
 }
 
 export function validateProfile(profile, owner, { allowStarter = false } = {}) {
   const errors = [];
   if (!profile || typeof profile !== "object" || Array.isArray(profile))
-    return ["profile.json must contain a JSON object."];
+    return ["The extracted HTML profile must contain valid metadata."];
   const expected = ["username", "name", "role", "bio", "skills"];
   if (Object.keys(profile).sort().join(",") !== expected.sort().join(","))
-    errors.push("Use only username, name, role, bio and skills in profile.json.");
+    errors.push("Profile metadata must contain username, name, role, bio and skills.");
   if (!username(owner) || profile.username !== username(owner))
     errors.push("username must match your GitHub handle in lowercase.");
   if (!text(profile.name, 2, 60)) errors.push("Name: 2–60 characters.");
@@ -35,7 +42,7 @@ export function validateProfile(profile, owner, { allowStarter = false } = {}) {
     errors.push("Skills: 1–8 short strings (max 24 characters each).");
   if (!(allowStarter && isStarterProfile(profile, owner)) &&
       (profile.name === "Your Name" || profile.role === "Your role or focus" ||
-       profile.bio === "A short public introduction."))
+       ["A short public introduction.","A short introduction."].includes(profile.bio)))
     errors.push("Replace the starter name, role and bio before submitting your portfolio.");
   return errors;
 }
@@ -57,7 +64,7 @@ export function triageIssue(issue, duplicate = false) {
   return { label: "portfolio", folder,
     comment: `Welcome @${issue.user.login}! Your workspace is **\`${folder}\`**.
 
-Checker Buddy prepares your four files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own files and submit a PR. Checker Buddy matches issue #${issue.number} to your GitHub account automatically.
+Checker Buddy prepares your portfolio files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own index.html and submit a PR. CSS and JS are optional. Checker Buddy matches issue #${issue.number} to your GitHub account automatically.
 
 No copying required. Don't edit the shared index or another student's folder. Your portfolio is published only after human review.` };
 }
@@ -69,9 +76,12 @@ export function validateChanges(changes, owner) {
   const allowed = new Set(files.map(name => `profiles/${user}/${name}`));
   const errors = [];
   for (const change of changes) {
-    if (!allowed.has(change.filename) || !["added", "modified"].includes(change.status) || change.previous_filename)
+    const legacy = change.filename === `profiles/${user}/profile.json` && ["modified","removed"].includes(change.status);
+    if ((!legacy && (!allowed.has(change.filename) || !["added", "modified"].includes(change.status))) || change.previous_filename)
       errors.push("Disallowed change: " + String(change.filename).replace(/[\r\n]/g," ").replace(/@/g,"＠").slice(0,200));
   }
+  if (!errors.length && !changes.some(c=>allowed.has(c.filename) && ["added","modified"].includes(c.status)))
+    errors.push("Edit at least one HTML, CSS or JavaScript file; legacy JSON alone does not update your portfolio.");
   return errors;
 }
 

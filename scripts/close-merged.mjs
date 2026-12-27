@@ -3,7 +3,8 @@
 import { readFileSync, appendFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { completeClaim } from "./claims.mjs";
-import { files, maxFileBytes } from "./rules.mjs";
+import { profileFromHtml } from "./profile-html.mjs";
+import { validProfileFiles, maxFileBytes } from "./rules.mjs";
 
 const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
 const repo=process.env.GITHUB_REPOSITORY;
@@ -32,8 +33,8 @@ async function verifyProfile(commit,owner) {
     const lines=git("ls-tree","-l",commit+":profiles/"+owner).split("\n");
     const rows=lines.map(line=>line.match(/^100644 blob [a-f0-9]{40}\s+(\d+)\t([^\t]+)$/));
     if (rows.some(row=>!row || Number(row[1])<1 || Number(row[1])>maxFileBytes) ||
-        rows.map(row=>row[2]).sort().join(",")!==[...files].sort().join(",")) return null;
-    return JSON.parse(git("show",commit+":profiles/"+owner+"/profile.json"));
+        !validProfileFiles(rows.map(row=>row[2]))) return null;
+    return profileFromHtml(git("show",commit+":profiles/"+owner+"/index.html"),owner);
   } catch { return null; }
 }
 const seen=new Set();
