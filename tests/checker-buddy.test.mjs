@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { starterFiles } from "../scripts/starter.mjs";
 
-test("main-only ready sync updates old directions, posts once, ignores invalid and duplicates",()=>{
+for (const appMode of [false,true]) test("main-only ready sync "+(appMode?"uses App identity without editing legacy comments":"updates old directions")+", posts once, ignores invalid and duplicates",()=>{
   const root=mkdtempSync(join(tmpdir(),"checker-buddy-"));
   const origin=fileURLToPath(new URL("../",import.meta.url));
   try {
@@ -27,18 +27,21 @@ else if(endpoint.includes('/issues/4/comments')&&method==='GET')console.log(JSON
 else if(method==='POST'||method==='PATCH'){
  const body=args[args.indexOf('-f')+1].slice(5);
  if(method==='PATCH')db.comments.find(c=>String(c.id)===endpoint.split('/').pop()).body=body;
- else db.comments.push({id:2,user:{login:'github-actions[bot]'},body});
+ else db.comments.push({id:db.comments.length+1,user:{login:process.env.GH_TOKEN==='mock-app-token'?'devverse-checker-buddy[bot]':'github-actions[bot]'},body});
  db.writes.push(method);fs.writeFileSync(fixture,JSON.stringify(db));console.log('{}');
 }else throw Error('unexpected endpoint '+endpoint);
 `,{mode:0o755});
-    const env={...process.env,PATH:bin+":"+process.env.PATH,FIXTURE:join(root,"fixture.json"),GITHUB_EVENT_PATH:join(root,"event.json"),GITHUB_REPOSITORY:"owner/repo",GITHUB_REF:"refs/heads/main"};
+    const env={...process.env,PATH:bin+":"+process.env.PATH,FIXTURE:join(root,"fixture.json"),GITHUB_EVENT_PATH:join(root,"event.json"),GITHUB_REPOSITORY:"owner/repo",GITHUB_REF:"refs/heads/main",GH_TOKEN:"mock-native",CHECKER_BUDDY_TOKEN:appMode?"mock-app-token":""};
     const run=()=>execFileSync(process.execPath,["scripts/github-bot.mjs","sync"],{cwd:root,env,stdio:"pipe"});
     run();run();
     const db=JSON.parse(readFileSync(env.FIXTURE,"utf8"));
-    assert.deepEqual(db.writes,["PATCH","POST"]);
-    assert.match(db.comments[0].body,/Checker Buddy/);
-    assert.match(db.comments[0].body,/Your folder is ready/);
-    assert.match(db.comments[1].body,/checker-buddy:folder-ready/);
+    assert.deepEqual(db.writes,appMode?["POST","POST"]:["PATCH","POST"]);
+    const comments=appMode?db.comments.slice(1):db.comments;
+    assert.match(comments[0].body,/Checker Buddy/);
+    assert.match(comments[0].body,/Your folder is ready/);
+    assert.match(comments[1].body,/checker-buddy:folder-ready/);
+    if(appMode){assert.match(db.comments[0].body,/GitSensei old copying instructions/);assert.ok(comments.every(c=>c.user.login==="devverse-checker-buddy[bot]"));}
+
     assert.throws(()=>execFileSync(process.execPath,["scripts/github-bot.mjs","sync"],{cwd:root,env:{...env,GITHUB_REF:"refs/heads/fork"},stdio:"pipe"}));
   }finally{rmSync(root,{recursive:true,force:true});}
 });

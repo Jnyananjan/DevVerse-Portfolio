@@ -13,14 +13,29 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      issues: write
+      issues: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Create limited Checker Buddy installation token
+        id: buddy
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.CHECKER_BUDDY_APP_ID }}
+          private-key: ${{ secrets.CHECKER_BUDDY_PRIVATE_KEY }}
+          permission-issues: write
+      - name: Verify Checker Buddy installation identity
+        env:
+          APP_SLUG: ${{ steps.buddy.outputs.app-slug }}
+          INSTALLATION_ID: ${{ steps.buddy.outputs.installation-id }}
+        run: |
+          test "$APP_SLUG" = "devverse-checker-buddy"
+          test "$INSTALLATION_ID" = "198195127"
       - name: Close only a verified merged student claim
         env:
           GH_TOKEN: ${{ github.token }}
+          CHECKER_BUDDY_TOKEN: ${{ steps.buddy.outputs.token }}
         run: node scripts/close-merged.mjs

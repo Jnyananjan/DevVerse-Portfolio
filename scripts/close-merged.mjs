@@ -25,7 +25,8 @@ async function api(method,endpoint,data,paginate=false) {
   if (paginate) args.push("--paginate","--slurp");
   if (data!==undefined) args.push("--input","-");
   const result=JSON.parse(execFileSync("gh",args,{encoding:"utf8",timeout:30000,maxBuffer:10*1024*1024,
-    input:data===undefined?undefined:JSON.stringify(data)}));
+    input:data===undefined?undefined:JSON.stringify(data),
+    env:{...process.env, GH_TOKEN:method==="GET"?process.env.GH_TOKEN:(process.env.CHECKER_BUDDY_TOKEN||process.env.GH_TOKEN)}}));
   return paginate?result.flat():result;
 }
 async function verifyProfile(commit,owner) {

@@ -2,29 +2,40 @@
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { profileFromHtml } from "./profile-html.mjs";
-import { matchClaim, closingMentions } from "./claims.mjs";
+import { matchClaim, closingMentions, isTrustedBuddy } from "./claims.mjs";
 import { provisionStarter, starterFiles, setupChanges } from "./starter.mjs";
 import { files, maxFileBytes, validateProfile, isStarterProfile, validateChanges, triageIssue, linkedIssue, username, validProfileFiles } from "./rules.mjs";
 
+const replyToken=process.env.CHECKER_BUDDY_TOKEN;
+const actor=replyToken ? "devverse-checker-buddy[bot]" : "github-actions[bot]";
 function gh(...args) {
   return execFileSync("gh", args, { encoding:"utf8", maxBuffer:10 * 1024 * 1024 });
+}
+function buddyGh(...args) {
+  return execFileSync("gh",args,{encoding:"utf8",maxBuffer:10*1024*1024,
+    env:{...process.env, GH_TOKEN:replyToken||process.env.GH_TOKEN}});
 }
 function api(endpoint, ...args) { return JSON.parse(gh("api",endpoint,...args)); }
 function repoApi(method, endpoint, data) {
   const args = ["api", "repos/" + repo + "/" + endpoint, "--method", method];
   if (data !== undefined) args.push("--input", "-");
   return JSON.parse(execFileSync("gh", args, {
-    encoding: "utf8", maxBuffer: 10 * 1024 * 1024, input: data === undefined ? undefined : JSON.stringify(data)
+    encoding: "utf8", maxBuffer: 10 * 1024 * 1024, input: data === undefined ? undefined : JSON.stringify(data),
+    env:{...process.env, GH_TOKEN:replyToken||process.env.GH_TOKEN}
   }));
 }
 function paged(endpoint) { return api(endpoint,"--paginate","--slurp").flat(); }
-function comment(repo, number, marker, body) {
+function comment(repo, number, marker, body, skipLegacy=false) {
   const items = paged(`repos/${repo}/issues/${number}/comments?per_page=100`);
-  const existing = items.find(item => item.user?.login === "github-actions[bot]" && item.body?.includes(marker));
+  const firstLine = item => item.body?.split(/\r?\n/,1)[0] === marker;
+  const existing = items.find(item => item.user?.login === actor && firstLine(item));
+  // The new App cannot edit legacy Actions comments. Do not duplicate an already
+  // delivered folder-ready notification when a routine Pages run occurs.
+  if (skipLegacy && !existing && items.some(item=>isTrustedBuddy(item)&&firstLine(item)&&/Your three files are ready on main|Your folder is ready on main/.test(item.body))) return;
   const message = marker + "\n" + body;
   if (existing?.body === message) return;
-  if (existing) gh("api",`repos/${repo}/issues/comments/${existing.id}`,"--method","PATCH","-f","body="+message);
-  else gh("api",`repos/${repo}/issues/${number}/comments`,"--method","POST","-f","body="+message);
+  if (existing) buddyGh("api",`repos/${repo}/issues/comments/${existing.id}`,"--method","PATCH","-f","body="+message);
+  else buddyGh("api",`repos/${repo}/issues/${number}/comments`,"--method","POST","-f","body="+message);
 }
 
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
@@ -35,6 +46,8 @@ if (event.repository?.private !== false) {
   process.exit(0);
 }
 if (process.argv[2] === "issue") {
+  if (process.env.GITHUB_REF !== "refs/heads/main") throw Error("Issue provisioning requires trusted main");
+  if (!replyToken) throw Error("Checker Buddy App token is missing.");
   const number = event.issue?.number ?? Number(event.inputs?.issue_number);
   if (!Number.isSafeInteger(number) || number < 1) throw new Error("Invalid issue number");
   const issue = api(`repos/${repo}/issues/${number}`);
@@ -62,17 +75,16 @@ if (process.argv[2] === "issue") {
   gh("issue","edit",String(issue.number),"--repo",repo,"--add-label",wanted.join(","));
   let extra = "";
   if (result.label === "portfolio") {
-    const setup = await provisionStarter({api: repoApi, repo, owner, issueNumber: issue.number, baseSha: process.env.GITHUB_SHA});
-    const folder = `https://github.com/${repo}/tree/main/profiles/${owner}`;
-    extra = setup.state === "ready"
+    const setup = await provisionStarter({api: repoApi, repo, owner, issueNumber: issue.number, enabled: process.env.CHECKER_BUDDY_DIRECT_SETUP==="true"});
+    extra = setup.state === "ready" || setup.state === "created"
       ? `\n\n✅ Your folder is ready: [Open your files](${setup.url}). If you've already forked, sync your fork first.`
-      : `\n\n⏳ The starter files have been generated. Instructor: [${setup.state === "manual-review" ? "Open the setup PR" : "Review and merge the setup PR"}](${setup.url}). After the setup PR is merged, [your three files](${folder}) will be ready on main.`;
+      : `\n\n⏳ Your claim is accepted. ${setup.reason} Wait for the ready notification before creating your own branch.`;
     extra += `\n\n[Student quick start](https://github.com/${repo}/blob/main/template/README.md)`;
   }
   comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->", buddyHeader()+result.comment+extra);
 } else if (process.argv[2] === "sync") {
   if (process.env.GITHUB_REF !== "refs/heads/main") throw new Error("Notifications require trusted main");
-  // This job runs only after a successful main Pages deployment. No fork code or write token.
+  // This job runs only after a successful main Pages deployment. No fork code or contents-write token.
   const issues = paged(`repos/${repo}/issues?state=open&labels=portfolio&per_page=100`);
   for (const issue of issues) {
     if (issue.pull_request || issue.user?.type === "Bot" || triageIssue(issue).label !== "portfolio") continue;
@@ -86,9 +98,9 @@ if (process.argv[2] === "issue") {
     // Refresh the initial message (including old GitSensei copy instructions) and
     // send a single separate notification so the student sees the transition.
     comment(repo, issue.number, "<!-- gitsensei:portfolio-issue -->",
-      buddyHeader()+triageIssue(issue).comment+`\n\n✅ [Your folder is ready on main](${url}). [Student guide](https://github.com/${repo}/blob/main/template/README.md)`);
+      buddyHeader()+triageIssue(issue).comment+`\n\n✅ [Your folder is ready on main](${url}). [Student guide](https://github.com/${repo}/blob/main/template/README.md)`,true);
     comment(repo, issue.number, "<!-- checker-buddy:folder-ready -->",
-      buddyHeader()+`✅ Your three files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`);
+      buddyHeader()+`✅ Your three files are ready on main: [Open your folder](${url}). You can now fork or sync, create a branch, and edit your own portfolio. Your empty starter is hidden from the public website until your completed portfolio PR is reviewed and merged.\n\n[Step-by-step guide](https://github.com/${repo}/blob/main/template/README.md)`,true);
   }
 } else if (process.argv[2] === "pr") {
   const pr = event.pull_request;

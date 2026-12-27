@@ -36,7 +36,7 @@ Checker Buddy automatically matches eligible open claims by authenticated PR aut
 
 ## Required checks (owner setup after this PR is reviewed and merged)
 
-On GitHub, open **Settings → Branches → main branch protection → Require status checks to pass before merging**. After the new Checker Buddy review job has successfully run on an actual student/setup PR, select its exact check name from the list and choose GitHub Actions as the source if offered. Optionally require the branch to be up to date. Keep pull requests, reviews and stale approval dismissal enabled.
+On GitHub, open **Settings → Branches → main branch protection → Require status checks to pass before merging**. After the new Checker Buddy review job has successfully run on an actual student PR, select its exact check name from the list and choose GitHub Actions as the source if offered. Optionally require the branch to be up to date. Keep pull requests, reviews and stale approval dismissal enabled.
 
 GitHub accepts successful, skipped and neutral check results; never treat a skipped student validation as a pass. The maintainer-only path should be separate from student checks. The current owner/admin can bypass branch protection when explicitly necessary. If you disable all owner bypasses, owner-authored maintenance PRs will need an independent reviewer; do not change this until another reviewer is available. These settings are **not** enabled by this PR itself.
 

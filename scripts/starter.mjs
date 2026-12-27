@@ -1,6 +1,6 @@
-// Provision only an isolated, deterministic starter branch from trusted main.
-// No user-supplied paths or contents and no direct pushes to main.
+// Provision exact trusted starter files; never write student content or create a branch.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { files, username, maxFileBytes, validateChanges } from "./rules.mjs";
 
 export const starterBranch = owner => {
@@ -28,48 +28,50 @@ export function setupChanges(changed, owner) {
   return errors;
 }
 
-export async function provisionStarter({api, repo, owner, issueNumber, baseSha}) {
+// Only the trusted issue workflow calls this function with an App token.
+// The setup flag is deliberately off until the owner approves the dedicated main rules.
+// GitHub Contents write is repo-wide; the exact path/content checks here are code safeguards.
+export async function provisionStarter({api, repo, owner, issueNumber, enabled=false}) {
   owner = username(owner);
-  const branch = starterBranch(owner);
-  const ref = "refs/heads/" + branch;
-  if (!Number.isSafeInteger(issueNumber) || issueNumber < 1 || !/^[a-f0-9]{40}$/.test(baseSha))
+  if (!owner || !Number.isSafeInteger(issueNumber) || issueNumber < 1)
     throw new Error("Invalid setup input");
-  // The live default branch is checked independently to avoid overwriting existing profiles.
-  const current = await api("GET", "git/ref/heads/main");
-  const main = await api("GET", "git/commits/" + current.object.sha);
-  const mainTree = await api("GET", "git/trees/" + main.tree.sha + "?recursive=1");
-  if (mainTree.truncated) throw new Error("Could not verify all main paths");
-  if (mainTree.tree.some(x => x.path === "profiles/" + owner || x.path.startsWith("profiles/" + owner + "/")))
-    return { state: "ready", url: "https://github.com/" + repo + "/tree/main/profiles/" + owner };
-  const refs = await api("GET", "git/matching-refs/heads/starter/");
-  const existing = refs.find(x => x.ref === ref);
-  if (!existing) {
-    if (refs.length >= 100) throw new Error("Starter branch limit reached; ask the instructor to clear completed setup branches.");
-    const base = await api("GET", "git/commits/" + baseSha);
+  const folder = "profiles/" + owner;
+  const url = "https://github.com/" + repo + "/tree/main/" + folder;
+  for (let attempt=0; attempt<3; attempt++) {
+    const current = await api("GET", "git/ref/heads/main");
+    const sha = current.object.sha;
+    if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Invalid main SHA");
+    const main = await api("GET", "git/commits/" + sha);
+    const mainTree = await api("GET", "git/trees/" + main.tree.sha + "?recursive=1");
+    if (mainTree.truncated) throw new Error("Could not verify all main paths");
+    const existing = mainTree.tree.filter(x=>x.path===folder || x.path.startsWith(folder+"/"));
+    if (existing.length) {
+      // Never overwrite, repair, or recreate an existing folder, even if incomplete.
+      const complete = files.every(name=>existing.some(x=>x.path===folder+"/"+name&&x.type==="blob"&&x.mode==="100644"&&x.size>0&&x.size<=maxFileBytes));
+      return complete ? {state:"ready",url} : {state:"waiting",reason:"Existing folder needs instructor review."};
+    }
+    if (!enabled) return {state:"waiting",reason:"Instructor is preparing the starter on main."};
+    const generated=starterFiles(owner);
+    // The workflow's immutable checkout must use the same exact template as live main.
+    for (const name of files) {
+      const raw=readFileSync(new URL("../template/"+name,import.meta.url));
+      const hash=createHash("sha1").update("blob "+raw.length+"\0").update(raw).digest("hex");
+      if (!mainTree.tree.some(x=>x.path==="template/"+name&&x.type==="blob"&&x.mode==="100644"&&x.sha===hash))
+        return {state:"waiting",reason:"Template changed; rerun the issue workflow from current main."};
+    }
     const tree = await api("POST", "git/trees", {
-      base_tree: base.tree.sha,
-      tree: Object.entries(starterFiles(owner)).map(([name, content]) => ({
-        path: "profiles/" + owner + "/" + name, mode: "100644", type: "blob", content
-      }))
+      base_tree:main.tree.sha,
+      tree:Object.entries(generated).map(([name,content])=>({path:folder+"/"+name,mode:"100644",type:"blob",content}))
     });
-    const commit = await api("POST", "git/commits", {
-      message: "Prepare portfolio starter for " + owner,
-      tree: tree.sha, parents: [baseSha]
-    });
-    // Atomic create only. Never replace a branch, student work or main.
-    await api("POST", "git/refs", { ref, sha: commit.sha });
+    const commit = await api("POST","git/commits",{message:"Prepare portfolio starter for "+owner+" (Refs #"+issueNumber+")",tree:tree.sha,parents:[sha]});
+    try {
+      // Fast-forward only: no race can overwrite a concurrent contribution.
+      await api("PATCH","git/refs/heads/main",{sha:commit.sha,force:false});
+      return {state:"created",url};
+    } catch {
+      const fresh=await api("GET","git/ref/heads/main");
+      if (fresh.object.sha === sha) return {state:"waiting",reason:"Main protection or write access requires instructor review."};
+    }
   }
-  const prs = await api("GET", "pulls?state=open&base=main&head=" + encodeURIComponent(repo.split("/")[0] + ":" + branch));
-  if (prs.length) return { state: "review", url: prs[0].html_url };
-  const title = "Prepare portfolio for @" + owner;
-  const body = "Checker Buddy generated the three starter files from the trusted template.\n\nRefs #" + issueNumber +
-    "\n\nMerge after review to allocate the student's folder. Untouched starter HTML is excluded from the live website. This PR must not close the student's issue.";
-  try {
-    const pr = await api("POST", "pulls", { title, body, head: branch, base: "main" });
-    return { state: "review", url: pr.html_url };
-  } catch {
-    // Some repos disallow Action-created PRs. The files are already prepared;
-    // the instructor can open an ordinary PR without changing repository settings.
-    return { state: "manual-review", url: "https://github.com/" + repo + "/compare/main..." + branch + "?expand=1&title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) };
-  }
+  return {state:"waiting",reason:"Main changed repeatedly; rerun the issue workflow."};
 }

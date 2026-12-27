@@ -4,7 +4,7 @@ Welcome! This repository is a beginner-friendly Git and GitHub workshop. Your fi
 
 ## Your first pull request (GitHub website)
 
-1. [Request your portfolio folder](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for the instructor to merge the starter.
+1. [Request your portfolio folder](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for Checker Buddy's ready notification on main.
 2. Fork or sync your fork, then create a branch such as `feature/portfolio-update`.
 3. Edit `profiles/<your-github-username>/index.html`. Follow the EDIT comments. CSS and JavaScript are optional; no JSON edits are needed.
 4. Preview locally with `node scripts/preview.mjs` if you have Node.js.
@@ -21,7 +21,7 @@ In the examples, replace `YOUR-HANDLE` with your actual GitHub username (lowerca
 
 ### 1. Request your folder and fork
 
-- Open the [portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for the instructor to merge your starter.
+- Open the [portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for Checker Buddy's ready notification on main.
 - Visit the [original repository](https://github.com/Jnyananjan/DevVerse-Portfolio), click **Fork → Create fork**.
 - If you already have a fork, open it and click **Sync fork → Update branch** before continuing. Do not discard existing work if GitHub reports a conflict.
 
