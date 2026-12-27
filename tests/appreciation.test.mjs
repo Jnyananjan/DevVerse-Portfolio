@@ -65,3 +65,14 @@ test("existing sync job runs after deployment with no new permissions and no PR 
  assert.match(bot.split('process.argv[2] === "sync"')[1].split('process.argv[2] === "pr"')[0],/await celebratePublished/);
  assert.doesNotMatch(pr,/CHECKER_BUDDY_PRIVATE_KEY|CHECKER_BUDDY_TOKEN/);
 });
+
+test("denied App PR comment is reported without retrying or failing the Pages job",async()=>{
+ const f=fixture();let attempts=0;
+ const result=await appreciateMerged({...f.opts,api:async(method,...args)=>{
+  if(method==="POST"){attempts++;throw Error("Resource not accessible by integration (HTTP 403)");}
+  return f.opts.api(method,...args);
+ }});
+ assert.equal(result.state,"permission-required");
+ assert.equal(attempts,1);
+ assert.equal(f.writes.length,0);
+});

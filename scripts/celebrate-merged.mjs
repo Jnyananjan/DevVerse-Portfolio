@@ -52,7 +52,12 @@ export async function appreciateMerged({pr,repo,repoOwner,api,isAncestor,verifyP
   if(!atMerge||validateProfile(atMerge,owner).length||!current||validateProfile(current,owner).length)return {state:"ignored"};
   if(!(await verifyLive(current)))return {state:"waiting"};
   // Idempotency marker comes from the authenticated App; no trust in student text.
-  const result=await api("POST","issues/"+pr.number+"/comments",{body:appreciationBody(owner,pr.number)});
+  let result;
+  try {result=await api("POST","issues/"+pr.number+"/comments",{body:appreciationBody(owner,pr.number)});}
+  catch(err){
+    if(/Resource not accessible by integration|HTTP 403/.test(String(err?.stderr||err?.message||"")))return {state:"permission-required"};
+    throw err;
+  }
   if(result?.user?.login!=="devverse-checker-buddy[bot]")throw Error("Could not confirm App-authored comment.");
   return {state:"posted",url:result.html_url};
 }
@@ -147,6 +152,7 @@ export async function celebratePublished() {
     const line="PR #"+p.number+" appreciation: "+result.state+(result.url?" "+result.url:"");
     console.log(line);
     if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n");
+    if(result.state==="permission-required"){console.warn("PR comments require additional App permission; no further writes attempted.");break;}
   }
 }
 
