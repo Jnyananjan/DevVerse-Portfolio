@@ -6,7 +6,7 @@
 
 ## Using GitHub in your browser
 
-1. [Open a portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for the instructor to merge your folder setup PR.
+1. [Open a portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for Checker Buddy's ready notification on main.
 2. On the original repository, click **Fork → Create fork**. Already forked? Click **Sync fork → Update branch** in your fork first.
 3. In your fork, click the branch dropdown (usually `main`). Type `feature/portfolio-update` and select **Create branch**.
 4. Open `profiles/your-github-username/`. Click the pencil to edit only `index.html` with your real public details: name (h1), role, About paragraph, project and skills. Follow the numbered EDIT comments for examples and where each detail appears. Keep the role, about and skills classes. Your username and avatar are already set. CSS and JS are optional. The directory reads your HTML automatically; no JSON to edit and no files to copy. GitHub is automatic. For Instagram, enter your own handle in `data-instagram=""` (leave blank to hide the link); logos appear automatically.
@@ -38,7 +38,7 @@ In the examples, replace `YOUR-HANDLE` with your actual GitHub username (lowerca
 
 ### 1. Request your folder and fork
 
-- Open the [portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for the instructor to merge your starter.
+- Open the [portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml) and wait for Checker Buddy's ready notification on main.
 - Visit the [original repository](https://github.com/Jnyananjan/DevVerse-Portfolio), click **Fork → Create fork**.
 - If you already have a fork, open it and click **Sync fork → Update branch** before continuing. Do not discard existing work if GitHub reports a conflict.
 

@@ -34,8 +34,11 @@ export function matchClaim(pr, issues) {
 }
 
 export const completionMarker = number => `<!-- checker-buddy:completed-pr:${number} -->`;
+export function isTrustedBuddy(comment) {
+  return ["github-actions[bot]","devverse-checker-buddy[bot]"].includes(comment?.user?.login);
+}
 export function isCompletionComment(comment,number) {
-  return comment?.user?.login==="github-actions[bot]" &&
+  return isTrustedBuddy(comment) &&
     comment.body?.split(/\r?\n/,1)[0] === completionMarker(number);
 }
 

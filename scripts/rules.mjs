@@ -64,7 +64,7 @@ export function triageIssue(issue, duplicate = false) {
   return { label: "portfolio", folder,
     comment: `Welcome @${issue.user.login}! Your workspace is **\`${folder}\`**.
 
-Checker Buddy prepares your portfolio files automatically. Wait until the instructor has merged the setup PR, then fork or sync main. Edit your own index.html and submit a PR. CSS and JS are optional. Checker Buddy matches issue #${issue.number} to your GitHub account automatically.
+Checker Buddy prepares your portfolio files. Wait for the ready notification on main, then fork or sync and create your own branch. Edit your own index.html and submit a PR. CSS and JS are optional. Checker Buddy matches issue #${issue.number} to your GitHub account automatically.
 
 No copying required. Don't edit the shared index or another student's folder. Your portfolio is published only after human review.` };
 }
