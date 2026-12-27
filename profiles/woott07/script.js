@@ -41,6 +41,48 @@ button.addEventListener("click", function () {
   button.textContent = dark ? "Light mode" : "Dark mode";
 });
 
+// Automatic social logos. No external icon service and no guessed Instagram identity.
+const socialPaths = Object.freeze({
+  github: "M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 7.49c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.09c0 .27.18.58.69.48A10 10 0 0 0 12 2Z",
+  instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm9 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm1.2-5.2h.1",
+  website: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18m-5 0c0 5-1.8 9-4 9s-4-4-4-9 1.8-9 4-9 4 4 4 9Z"
+});
+function instagramUrl(value) {
+  const handle = String(value || "").trim().replace(/^@/,"");
+  return /^(?=.{1,30}$)[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*$/.test(handle)
+    ? "https://www.instagram.com/" + encodeURIComponent(handle) + "/" : null;
+}
+const instagram = document.querySelector("#instagram-link");
+if (instagram) {
+  const url = instagramUrl(instagram.dataset.instagram);
+  if (url) {
+    instagram.href = url;
+    instagram.hidden = false;
+  } else {
+    instagram.removeAttribute("href");
+    instagram.hidden = true;
+  }
+}
+for (const link of document.querySelectorAll("[data-social]")) {
+  const brand = link.dataset.social;
+  if (!Object.hasOwn(socialPaths,brand) || link.querySelector("svg")) continue;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("aria-hidden","true");
+  if (brand === "github") svg.setAttribute("fill","currentColor");
+  else {
+    svg.setAttribute("fill","none");
+    svg.setAttribute("stroke","currentColor");
+    svg.setAttribute("stroke-width","1.7");
+    svg.setAttribute("stroke-linecap","round");
+    svg.setAttribute("stroke-linejoin","round");
+  }
+  const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("d",socialPaths[brand]);
+  svg.append(path);
+  link.prepend(svg);
+}
+
 // Prebuilt project icons. Students only edit project text and links.
 // Optional data-icon values: code, hardware, web, app, design.
 const projectIcons = Object.freeze({

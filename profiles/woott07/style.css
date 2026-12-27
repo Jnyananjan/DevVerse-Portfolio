@@ -15,3 +15,6 @@ h1{font-size:34px;line-height:1.07;letter-spacing:-1.7px;margin:23px 0 7px;font-
 #theme{background:none;border:0;color:var(--green);font:inherit;cursor:pointer;padding:0 6px}#theme:focus-visible{outline:2px solid var(--green);outline-offset:4px}.dark{--bg:#1f2924;--paper:#29342e;--line:#49574d;--ink:#e4ece1;--muted:#becbc0;--green:#b7d8b6}.dark .identity{background:#25322a;border-color:var(--line)}.dark .sheet,.dark .project,.dark .links a,.dark .header{border-color:var(--line)}.dark .role,.dark .about p{color:var(--muted)}.dark .skills li{background:#35483a;border-color:#526757}.dark .project:hover,.dark .links a:hover{background:#35483a}
 
 @media(max-width:640px){.links{flex-wrap:wrap}.links .contribution-link{flex:1 0 100%}}
+
+/* Empty optional social links must stay hidden, including on mobile. */
+.links a[hidden]{display:none!important}.links svg{flex:none}
