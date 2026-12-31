@@ -9,14 +9,27 @@
 1. [Open a portfolio issue](https://github.com/Jnyananjan/DevVerse-Portfolio/issues/new?template=portfolio.yml). Wait for Checker Buddy's ready notification on main.
 2. On the original repository, click **Fork → Create fork**. Already forked? Click **Sync fork → Update branch** in your fork first.
 3. In your fork, click the branch dropdown (usually `main`). Type `feature/portfolio-update` and select **Create branch**.
-4. Open `profiles/your-github-username/`. Click the pencil to edit only `index.html` with your real public details: name (h1), role, About paragraph, project and skills. Follow the numbered EDIT comments for examples and where each detail appears. Keep the role, about and skills classes. Your username and avatar are already set. CSS and JS are optional. The directory reads your HTML automatically; no JSON to edit and no files to copy. GitHub is automatic. For Instagram, enter your own handle in `data-instagram=""` (leave blank to hide the link); logos appear automatically.
+4. Open `profiles/your-github-username/`. Click the pencil to edit only `index.html` with your real public details: name (h1), role, About paragraph (8–180 characters), project and skills. Project links are optional. Follow the numbered EDIT comments for examples and where each detail appears. Keep the role, about and skills classes. Your username and avatar are already set. CSS and JS are optional. The directory reads your HTML automatically; no JSON to edit and no files to copy. GitHub is automatic. For Instagram, enter your own handle in `data-instagram=""` (leave blank to hide the link); logos appear automatically.
 5. Click **Commit changes** for each file, keeping your new branch selected.
 6. Click **Compare & pull request**, or **Pull requests → New pull request → compare across forks**. Base: original repository's `main`. Head: your fork's `feature/portfolio-update`. Describe your change and submit. Checker Buddy matches your open portfolio issue automatically. If multiple issues match, ask the instructor and use `Closes #12` with your actual issue number.
 7. Open **Checks** in the PR. Read Checker Buddy's results and fix any errors on the same branch. After instructor review and merge, Checker Buddy marks your issue Completed; your portfolio appears on the [live website](https://jnyananjan.github.io/DevVerse-Portfolio/).
 
 ### Add a project (no icon code)
 
-Copy this short block inside the Projects list, then change only your link, title and description:
+A project does not need a published repository or website. Change the title and description in this non-clickable card:
+
+```html
+<div class="project" data-icon="code">
+  <div>
+    <h3>My project</h3>
+    <p>A short description.</p>
+  </div>
+</div>
+```
+
+If you already started with an older linked card and don't have a real URL, change the opening `<a class="project" href="#">` to `<div class="project">` and replace its closing arrow and `</a>` with `</div>`. Keep the project title and description.
+
+If you do have a real public project URL, use this linked version instead:
 
 ```html
 <a class="project" href="https://github.com/YOUR-HANDLE/YOUR-PROJECT" data-icon="code">
@@ -80,7 +93,7 @@ The second command should print `feature/portfolio-update`. Never work directly 
 
 ### 4. Edit your portfolio
 
-Open `profiles/YOUR-HANDLE/index.html` in your editor and follow the numbered EDIT comments. Change your name, role, About, skills, and project details. Only edit your own folder. No JSON edits needed.
+Open `profiles/YOUR-HANDLE/index.html` in your editor and follow the numbered EDIT comments. Change your name, role, About (8–180 characters), skills, and project details. Project links are optional. Only edit your own folder. No JSON edits needed.
 
 If you have VS Code and its terminal command enabled, you can open the whole project with:
 
@@ -163,7 +176,7 @@ When the instructor merges your PR, Checker Buddy marks the claim Completed. Aft
 
 ## Optional mini-missions
 
-- **Project card:** Add a personal project with its real link to your portfolio.
+- **Project card:** Add a personal project to your portfolio, with a real public link if available.
 - **Bug fix:** Correct a typo or improve the mobile layout in your own folder.
 - **Review buddy:** Read a consenting classmate's PR, then leave one helpful review comment. Never approve or merge on the instructor's behalf.
 
