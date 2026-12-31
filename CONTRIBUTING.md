@@ -63,7 +63,7 @@ The second command should print `feature/portfolio-update`. Never work directly 
 
 ### 4. Edit your portfolio
 
-Open `profiles/YOUR-HANDLE/index.html` in your editor and follow the numbered EDIT comments. Change your name, role, About, skills, and project details. Only edit your own folder. No JSON edits needed.
+Open `profiles/YOUR-HANDLE/index.html` in your editor and follow the numbered EDIT comments. Change your name, role, About (8–180 characters), skills, and project details. A project URL is optional. Only edit your own folder. No JSON edits needed.
 
 If you have VS Code and its terminal command enabled, you can open the whole project with:
 
